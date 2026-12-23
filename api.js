@@ -1,5 +1,5 @@
-// API de contas e progresso. Roda no Cloudflare Pages Functions.
-// Ligações no painel: DB (banco D1) e CONVITE (secret com o código exigido no cadastro).
+// API de contas e progresso, chamada pelo worker.js nas rotas /api/*.
+// Usa DB (banco D1, no wrangler.jsonc) e CONVITE (secret criado no painel, com o código exigido no cadastro).
 const GRUPOS = ["q", "c", "d", "r", "e", "g"];
 const DIA = 864e5, SESSAO = 30 * DIA, JANELA = 15 * 6e4, MAXIMO = 900000;
 const COOKIE = "__Host-anpd";
@@ -144,12 +144,12 @@ async function rotas(req, env, rota) {
   throw new Erro(404, "Endereço não encontrado.");
 }
 
-export async function onRequest({ request, env, params }) {
+export async function api(request, env, rota) {
   if (!env.DB) return json({ semBanco: true }, 503);
   try {
     pronto ||= env.DB.batch(TABELAS.map(t => env.DB.prepare(t))).catch(e => { pronto = null; throw e; });
     await pronto;
-    return await rotas(request, env, params.rota || [""]);
+    return await rotas(request, env, rota);
   } catch (e) {
     if (e instanceof Erro) return json({ erro: e.message, ...e.extra }, e.status);
     console.error(e);

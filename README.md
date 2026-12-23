@@ -14,41 +14,58 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 
 ## Como abrir
 
-Baixe a pasta e abra `index.html` no navegador. Não há instalação nem etapa de build. Assim o site funciona sem login, com progresso só no navegador.
+Baixe a pasta e abra `site/index.html` no navegador. Assim o site funciona sem login, com progresso só no navegador.
 
-Para publicar no GitHub Pages: **Settings > Pages > Deploy from a branch > main > / (root)**.
+## Publicação (Cloudflare Workers)
 
-## Login com vários usuários (Cloudflare Pages)
+O projeto é um Worker chamado `anpd`, com os arquivos estáticos da pasta `site/` e uma API de contas em `/api/*`. A configuração fica no `wrangler.jsonc`.
 
-1. Em **Storage & Databases > D1**, crie um banco, por exemplo `anpd`.
-2. No projeto Pages, em **Settings > Bindings**, adicione o banco com o nome de variável `DB`.
-3. Em **Settings > Variables and Secrets**, adicione `CONVITE` como secret, com o código exigido no cadastro.
-4. Publique de novo. As tabelas são criadas sozinhas no primeiro acesso.
-5. Crie a sua conta primeiro: **a primeira conta criada é a administradora**.
+- **Ramo `main`:** cada envio roda `npx wrangler deploy` e atualiza o site no ar.
+- **Outros ramos:** cada envio roda `npx wrangler preview` e gera uma prévia. O bloco `previews` fica vazio de propósito: a prévia não recebe o banco de produção e abre sem login.
 
-Sem a ligação `DB`, o site continua abrindo sem login.
+O domínio personalizado é mantido no painel, em **Domains**. O arquivo não declara `routes`, e por isso a publicação não mexe nele.
+
+### Ativar o login pela primeira vez
+
+1. Junte o código à `main` e espere a publicação terminar. O painel só aceita secrets depois que o Worker tem código. Até o passo 2, ninguém consegue criar conta.
+2. No Worker, em **Settings > Variables and secrets**, crie `CONVITE` com o tipo **Secret** e publique. Ele é o código exigido no cadastro. Nunca o escreva no repositório.
+3. Abra o site e crie a sua conta antes de passar o convite: **a primeira conta criada é a administradora**.
+
+As tabelas são criadas sozinhas no primeiro acesso à API. As próximas publicações mantêm o secret.
 
 A senha é derivada no navegador (PBKDF2, 600 mil iterações) e o servidor guarda só um hash com sal. O login protege o progresso de cada pessoa. O conteúdo de estudo continua público, porque são arquivos estáticos.
 
-Para testar: `npx wrangler pages dev . --d1 DB --binding CONVITE=teste`
+### Testar no computador
+
+Crie um arquivo `.dev.vars`, que o Git ignora, com um convite só de teste:
+
+```
+CONVITE=teste-local
+```
+
+Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não use `--remote`.
 
 ## Arquivos
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `index.html` | Estrutura e estilos |
-| `conta.js` | Login, cadastro e tela Conta; carrega o `app.js` |
-| `functions/api/[[rota]].js` | API de contas e progresso |
-| `_headers` | Cabeçalhos de segurança da Cloudflare |
-| `app.js` | Telas, treino, simulado, repetição espaçada e progresso |
-| `conteudo-dados.js` | Resumos de proteção de dados, ECA Digital e Marco Civil |
-| `conteudo-direito.js` | Resumos das demais matérias e cartões |
-| `conteudo-extra.js` | Temas complementares e mapa do edital |
-| `questoes.js` | Itens comentados e temas de discursiva |
-| `cronograma.js` | Plano dia a dia |
-| `leiseca.js` | Artigos, destaques e plano de leitura |
+| `wrangler.jsonc` | Configuração do Worker |
+| `worker.js` | Entrada: envia `/api/*` para a API e o resto para os arquivos |
+| `api.js` | API de contas e progresso |
+| `site/index.html` | Estrutura e estilos |
+| `site/conta.js` | Login, cadastro e tela Conta; carrega o `app.js` |
+| `site/app.js` | Telas, treino, simulado, repetição espaçada e progresso |
+| `site/conteudo-dados.js` | Resumos de proteção de dados, ECA Digital e Marco Civil |
+| `site/conteudo-direito.js` | Resumos das demais matérias e cartões |
+| `site/conteudo-extra.js` | Temas complementares e mapa do edital |
+| `site/questoes.js` | Itens comentados e temas de discursiva |
+| `site/cronograma.js` | Plano dia a dia |
+| `site/leiseca.js` | Artigos, destaques e plano de leitura |
+| `site/_headers` | Cabeçalhos de segurança dos arquivos estáticos |
 
-Os scripts dependem da ordem em que aparecem no `index.html`.
+Só a pasta `site/` vai para a internet como arquivo.
+
+Os scripts dependem da ordem em que aparecem no `site/index.html`.
 
 O progresso usa o identificador de cada item, formado pelo tema e pela posição na lista. Por isso, acrescente itens e cartões sempre no fim.
 

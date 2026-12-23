@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "anpd",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  // Só esta pasta é publicada como arquivo do site.
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anpd",
+      "database_id": "f4fa9422-790c-4c7e-90e0-cdf6a0e3455c"
+    }
+  ],
+  // Exigido pelo "wrangler preview". Vazio de propósito: a prévia não acessa o banco real.
+  "previews": {}
+  // O secret CONVITE e o domínio personalizado ficam no painel da Cloudflare.
+}
