@@ -5,17 +5,23 @@ const hoje=()=>{const d=new Date();d.setHours(0,0,0,0);return d},dias=(a,b)=>Mat
 const dl=d=>d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}),ds=d=>d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")+" "+d.getDate()+"/"+(d.getMonth()+1);
 
 // Estado: q itens, c cartões, d tarefas, r simulados, e discursivas, g itens de IA. Cada registro leva t, a hora da gravação.
-const LS="anpd27",G=["q","c","d","r","e","g"];let S;
+const LS=window.CONTA?.ls||"anpd27",G=["q","c","d","r","e","g"];let S;
 try{S=JSON.parse(localStorage.getItem(LS))}catch{}S=S||{};for(const g of G)S[g]=S[g]||{};
 let base=null,pronto=false;const fila={},ocup={};
 const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
 function put(g,k,v){S[g][k]={...v,t:Date.now()};local();agenda(g)}
-function agenda(g){if(!pronto)return;clearTimeout(fila[g]);fila[g]=setTimeout(()=>envia(g),1200)}
-async function envia(g){if(ocup[g])return agenda(g);ocup[g]=1;try{await base.doc(raiz+"/"+g).set({v:JSON.stringify(S[g])})}catch{}ocup[g]=0}
+const sujo=new Set;function agenda(g){sujo.add(g);if(!pronto)return;clearTimeout(fila[g]);fila[g]=setTimeout(()=>envia(g),window.CONTA?4000:1200)}
+async function envia(g,fim){if(window.CONTA)return naConta(g,fim);if(ocup[g])return agenda(g);ocup[g]=1;try{await base.doc(raiz+"/"+g).set({v:JSON.stringify(S[g])})}catch{}ocup[g]=0}
+// Com login: grava na conta e, se outro aparelho gravou antes, junta os dois e tenta de novo.
+async function naConta(g,fim){if(CONTA.fechada)return true;while(ocup[g])await ocup[g];let ok=false;const p=(async()=>{clearTimeout(fila[g]);sujo.delete(g);try{for(let i=0;i<5&&!ok;i++){const o=await CONTA.grava(g,S[g],fim);if(o)junta(g,o);else ok=true}}catch{}if(!ok){sujo.add(g);clearTimeout(fila[g]);fila[g]=setTimeout(()=>envia(g),15000)}})();ocup[g]=p;await p;ocup[g]=0;return ok}
 let raiz="";
 function junta(g,o){let falta=false,mudou=false;for(const k in o)if(!S[g][k]||S[g][k].t<o[k].t){S[g][k]=o[k];mudou=true}for(const k in S[g])if(!o[k]||o[k].t<S[g][k].t)falta=true;if(mudou)local();return[mudou,falta]}
 (async()=>{try{if(!window.claude?.use)return;const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;base=db;raiz="data/users/"+id;
 const visto=new Set();for(const g of G)db.doc(raiz+"/"+g).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let o={};try{if(s.exists)o=JSON.parse(s.data().v)}catch{return}const [m,f]=junta(g,o);visto.add(g);if(visto.size===G.length)pronto=true;if(f&&pronto)agenda(g);if(m&&!sessao&&view!=="discursiva"&&!cartaoAberto)mostra()})}catch{}})();
+const livre=()=>!sessao&&view!=="discursiva"&&view!=="conta"&&!cartaoAberto;
+if(window.CONTA){pronto=true;const recebe=D=>{let m=false;for(const g of G){const[a,f]=junta(g,D[g]||{});m=m||a;if(f)agenda(g)}return m};recebe(CONTA.dados);
+CONTA.salvaTudo=async()=>{for(const g of[...sujo])if(!await envia(g))throw 0};CONTA.traz=o=>{for(const g of G)if(o[g]&&typeof o[g]==="object"){junta(g,o[g]);agenda(g)}};
+document.addEventListener("visibilitychange",async()=>{if(CONTA.fechada)return;if(document.hidden){for(const g of sujo)envia(g,true)}else try{if(recebe(await CONTA.busca())&&livre())mostra()}catch{}})}
 let sample=null;(async()=>{try{sample=await window.claude?.use?.("sample")||null}catch{}if(sample){$("dia").hidden=false;if(view==="resumos"||view==="treino"&&!sessao)mostra()}})();
 
 // Repetição espaçada
@@ -185,7 +191,7 @@ const pcf=()=>{const p=+$("pc").value,v=2*p/100-1;$("pcv").textContent=p+"%";$("
 
 // Navegação
 let view="hoje";
-function mostra(){const V={hoje:vHoje,cronograma:vCron,treino:vTreino,cartoes:vCart,discursiva:vDisc,desempenho:vDes,edital:vEdital,leiseca:vLei,prova(){},resumos(){const h=location.hash.slice(6);location.hash.startsWith("#tema-")&&M[h]?vTema(h):vMods()}};for(const k in V)$("v-"+k).hidden=k!==view;for(const a of $("nav").children){const on=a.hash==="#"+view;on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");if(on)$("nav").scrollLeft=a.offsetLeft-60}V[view]()}
+function mostra(){const V={hoje:vHoje,cronograma:vCron,treino:vTreino,cartoes:vCart,discursiva:vDisc,desempenho:vDes,edital:vEdital,leiseca:vLei,...(window.CONTA?{conta:CONTA.tela}:{}),prova(){},resumos(){const h=location.hash.slice(6);location.hash.startsWith("#tema-")&&M[h]?vTema(h):vMods()}};for(const k in V)$("v-"+k).hidden=k!==view;for(const a of $("nav").children){const on=a.hash==="#"+view;on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");if(on)$("nav").scrollLeft=a.offsetLeft-60}V[view]()}
 function rota(){const h=location.hash.slice(1);view=h.startsWith("tema-")?"resumos":h.startsWith("lei-")?"leiseca":$("v-"+h)?h:"hoje";cartaoAberto=false;mostra();scrollTo(0,0)}
 addEventListener("hashchange",rota);rota();
 }

@@ -14,15 +14,32 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 
 ## Como abrir
 
-Baixe a pasta e abra `index.html` no navegador. Não há instalação nem etapa de build.
+Baixe a pasta e abra `index.html` no navegador. Não há instalação nem etapa de build. Assim o site funciona sem login, com progresso só no navegador.
 
 Para publicar no GitHub Pages: **Settings > Pages > Deploy from a branch > main > / (root)**.
+
+## Login com vários usuários (Cloudflare Pages)
+
+1. Em **Storage & Databases > D1**, crie um banco, por exemplo `anpd`.
+2. No projeto Pages, em **Settings > Bindings**, adicione o banco com o nome de variável `DB`.
+3. Em **Settings > Variables and Secrets**, adicione `CONVITE` como secret, com o código exigido no cadastro.
+4. Publique de novo. As tabelas são criadas sozinhas no primeiro acesso.
+5. Crie a sua conta primeiro: **a primeira conta criada é a administradora**.
+
+Sem a ligação `DB`, o site continua abrindo sem login.
+
+A senha é derivada no navegador (PBKDF2, 600 mil iterações) e o servidor guarda só um hash com sal. O login protege o progresso de cada pessoa. O conteúdo de estudo continua público, porque são arquivos estáticos.
+
+Para testar: `npx wrangler pages dev . --d1 DB --binding CONVITE=teste`
 
 ## Arquivos
 
 | Arquivo | Conteúdo |
 | --- | --- |
 | `index.html` | Estrutura e estilos |
+| `conta.js` | Login, cadastro e tela Conta; carrega o `app.js` |
+| `functions/api/[[rota]].js` | API de contas e progresso |
+| `_headers` | Cabeçalhos de segurança da Cloudflare |
 | `app.js` | Telas, treino, simulado, repetição espaçada e progresso |
 | `conteudo-dados.js` | Resumos de proteção de dados, ECA Digital e Marco Civil |
 | `conteudo-direito.js` | Resumos das demais matérias e cartões |
@@ -37,7 +54,7 @@ O progresso usa o identificador de cada item, formado pelo tema e pela posição
 
 ## Diferenças fora do Claude
 
-- O progresso fica salvo só no navegador usado, sem sincronizar entre aparelhos.
+- Sem o login configurado, o progresso fica salvo só no navegador usado.
 - Os botões de IA, que criam itens e corrigem discursivas, não aparecem.
 
 ## Limites do conteúdo
