@@ -7,7 +7,7 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 - Cronograma diário de 24/12/2026 até a prova, com revisões de 1, 7 e 30 dias
 - 46 resumos por tema e mapa do edital
 - Lei seca dirigida, com leitura diária e artigos em destaque
-- 284 itens certo ou errado comentados e simulados com nota líquida
+- 832 itens certo ou errado comentados e simulados com nota líquida
 - 70 cartões de memória
 - 12 temas de discursiva com espelho
 - Painel de desempenho
@@ -59,6 +59,7 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/conteudo-direito.js` | Resumos das demais matérias e cartões |
 | `site/conteudo-extra.js` | Temas complementares e mapa do edital |
 | `site/questoes.js` | Itens comentados e temas de discursiva |
+| `site/questoes-2.js` | Segundo lote de itens e textos de apoio de Português |
 | `site/cronograma.js` | Plano dia a dia |
 | `site/leiseca.js` | Artigos, destaques e plano de leitura |
 | `site/_headers` | Cabeçalhos de segurança dos arquivos estáticos |
