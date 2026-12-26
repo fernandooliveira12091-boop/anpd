@@ -51,7 +51,7 @@ ${rf.b.length<8?`<div><button type="button" id="rmais">Adicionar outro horário<
 <div class="cfg"><label for="rs">Dia do simulado<select id="rs"></select></label><label for="ri">${muda?"Mudar a partir de":"Começar em"}<input type="date" id="ri" min="${mn}" max="${key(lim)}" value="${rf.i}"></label></div>
 <div id="rp" class="box gap" style="gap:10px" aria-live="polite"></div>
 <div class="row"><button class="pri" id="rok">${muda?"Salvar a nova rotina":"Criar meu plano"}</button>${muda?`<a class="btn" href="#hoje">Cancelar</a>`:`<button id="rpad">Usar o plano pronto</button>`}</div>
-<p class="sm mut">${muda?"Os dias que você já estudou continuam marcados. O que ficou sem fazer volta para o plano novo.":"O plano pronto pede cerca de 32 horas por semana e começou em 24 de dezembro. Você pode mudar a rotina depois, na tela Conta."}</p>`;
+<p class="sm mut">${muda?"Os dias em que você fez alguma tarefa continuam como estão. O conteúdo dos dias que ficaram em branco volta para o plano novo.":"O plano pronto pede cerca de 32 horas por semana e começou em 24 de dezembro. Você pode mudar a rotina depois, na tela Conta."}</p>`;
 const olha=()=>{const D=[1,2,3,4,5,6,0].filter(w=>rf.b.some(x=>x[0].includes(w)));if(!rf.fixo||!D.includes(rf.s))rf.s=D.reduce((a,w)=>a===undefined||ROTINA.minutos(rf.b,w)>=ROTINA.minutos(rf.b,a)?w:a,undefined)??6;
 $("rs").innerHTML=D.map(w=>`<option value="${w}" ${w===rf.s?"selected":""}>${DN[w]}</option>`).join("");
 const e=ROTINA.erro(rf);$("rok").disabled=!!e;if(e){$("rp").innerHTML=`<p style="font-weight:600;color:var(--no)">${e}</p>`;return}
