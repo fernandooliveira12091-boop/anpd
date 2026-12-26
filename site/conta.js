@@ -68,7 +68,7 @@ function comeca(eu, dados) {
   const s = document.createElement("section"); s.id = "v-conta"; s.hidden = true; main.append(s);
   abreApp();
 }
-const limpa = ls => { try { localStorage.removeItem(ls); localStorage.removeItem(ls + "-s"); localStorage.removeItem(ls + "-a"); if (ls !== SOLTO) quem(null); } catch {} };
+const limpa = ls => { try { localStorage.removeItem(ls); localStorage.removeItem(ls + "-s"); localStorage.removeItem(ls + "-a"); localStorage.removeItem(ls + "-l"); if (ls !== SOLTO) quem(null); } catch {} };
 const temSolto = () => { try { const o = JSON.parse(localStorage.getItem(SOLTO)); return !!o && Object.values(o).some(g => g && Object.keys(g).length); } catch { return false; } };
 
 async function tela(eu) {

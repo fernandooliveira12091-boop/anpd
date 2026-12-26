@@ -8,6 +8,7 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 - 46 resumos por tema e mapa do edital
 - Lei seca dirigida, com leitura diária e artigos em destaque
 - 832 itens certo ou errado comentados e simulados com nota líquida
+- Leitura guiada do texto das leis, no ritmo escolhido
 - Aplicativo no celular, com uso sem internet e envio do progresso quando a conexão volta
 - Evolução semanal por matéria, com tempo médio por item
 - Replanejamento de tarefas atrasadas e caderno de erros com motivo e anotação
@@ -64,6 +65,7 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/questoes.js` | Itens comentados e temas de discursiva |
 | `site/questoes-2.js` | Segundo lote de itens e textos de apoio de Português |
 | `site/cronograma.js` | Plano dia a dia |
+| `site/textos-lei.js` | Texto das normas nos trechos do plano, usado na leitura guiada |
 | `site/leiseca.js` | Artigos, destaques e plano de leitura |
 | `site/instala.js` | Instalação no celular, aviso de conexão e de versão nova |
 | `site/sw.js` | Cópia do site no aparelho para uso sem internet |
