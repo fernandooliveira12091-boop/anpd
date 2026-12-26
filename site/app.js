@@ -133,7 +133,18 @@ function leiUma(l){const f=l.f,mx=f?Math.max(...f[2].map(x=>x[1])):1;$("ls").inn
 let sessao=null,cfg={m:"",t:"",o:"novos",n:20};try{sessao=JSON.parse(localStorage.getItem(LS+"-s"))}catch{}
 const guarda=()=>{try{sessao?localStorage.setItem(LS+"-s",JSON.stringify(sessao)):localStorage.removeItem(LS+"-s")}catch{}};
 function comeca(l,sim,min){sessao={l,i:0,a:{},sim,ini:Date.now(),fim:sim?Date.now()+min*6e4:0};guarda()}
-function grava(x,r){const o=S.q[x.k]||{},ok=r===x.g;put("q",x.k,{c:(o.c||0)+(r!=="B"&&ok),e:(o.e||0)+(r!=="B"&&!ok),n:(o.n||0)+(r==="B"),u:ok?1:0,...agendaRev(o,ok)})}
+// Histórico semanal. S.d["h.SEGUNDA.matéria.aparelho"] soma acertos, erros, brancos, segundos e itens cronometrados.
+// A chave por aparelho evita que um aparelho apague a contagem do outro ao sincronizar.
+const segunda=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+let apar="";const aparelho=()=>{if(!apar)try{apar=localStorage.getItem(LS+"-a")||"";if(!apar)localStorage.setItem(LS+"-a",apar=Math.random().toString(36).slice(2,8))}catch{}return apar=apar||Math.random().toString(36).slice(2,8)};
+function hist(x,r,s){const k=["h",key(segunda(new Date)),M[x.m].m,aparelho()].join(".");let o=S.d[k]||{};try{const z=JSON.parse(localStorage.getItem(LS))?.d?.[k];if(z&&z.t>(o.t||0))o=z}catch{}
+const ok=r===x.g;put("d",k,{c:(o.c||0)+(r!=="B"&&ok),e:(o.e||0)+(r!=="B"&&!ok),b:(o.b||0)+(r==="B"),s:(o.s||0)+Math.round(s||0),n:(o.n||0)+(s>0)})}
+// Cronômetro por item: para quando a aba some e desconsidera o que passar de 5 minutos seguidos no mesmo item.
+let cro=null;const liga=()=>{const s=sessao,x=s&&!s.done&&s.l[s.i];cro=x&&view==="treino"&&!document.hidden&&(s.sim||!s.a[x.k])?{s,k:x.k,t:Date.now()}:null};
+function para(){if(!cro)return;const{s,k,t}=cro;cro=null;s.tp=s.tp||{};s.tp[k]=(s.tp[k]||0)+Math.min(300,(Date.now()-t)/1000)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cro){para();guarda()}}else liga()});
+const tmp=s=>{s=Math.round(s);return s<60?s+"s":Math.floor(s/60)+"min"+(s%60?pad(s%60)+"s":"")};
+function grava(x,r,s){hist(x,r,s);const o=S.q[x.k]||{},ok=r===x.g;put("q",x.k,{c:(o.c||0)+(r!=="B"&&ok),e:(o.e||0)+(r!=="B"&&!ok),n:(o.n||0)+(r==="B"),u:ok?1:0,...agendaRev(o,ok)})}
 function escolhe(ms,o,n){let a=itens().filter(x=>!ms||ms.includes(x.m));if(o==="novos"){const nv=shuf(a.filter(x=>!S.q[x.k])),rs=shuf(a.filter(x=>S.q[x.k]));a=[...nv,...rs]}else if(o==="erros")a=shuf(a.filter(x=>S.q[x.k]&&!S.q[x.k].u));else if(o==="due")a=shuf(a.filter(x=>vencido(S.q[x.k])));else a=shuf(a);return agrupa(a.slice(0,n))}
 // Itens do mesmo texto de apoio ficam em sequência, como na prova.
 function agrupa(l){const v=new Set,o=[];for(const x of l){if(v.has(x))continue;for(const y of x.tx?l.filter(z=>z.tx===x.tx):[x]){v.add(y);o.push(y)}}return o}
@@ -149,7 +160,7 @@ const temas=()=>{$("ct").innerHTML=`<option value="">Todos</option>`+MODS.filter
 $("cm").onchange=e=>{cfg.m=e.target.value;cfg.t="";temas()};$("ct").onchange=e=>cfg.t=e.target.value;$("co").onchange=e=>cfg.o=e.target.value;$("cn").onchange=e=>cfg.n=+e.target.value;
 $("cgo").onclick=()=>{const l=escolhe(cfg.t?[cfg.t]:cfg.m?MODS.filter(m=>m.m===cfg.m).map(m=>m.id):null,cfg.o,cfg.n);if(!l.length){$("cmsg").textContent="Nenhum item nessa seleção. Troque o filtro.";return}comeca(l,false);vTreino()};
 $("s1").onclick=()=>{comeca(simulado(120),true,300);vTreino()};$("s2").onclick=()=>{comeca(simulado(30),true,40);vTreino()}}
-function item(){const s=sessao,x=s.l[s.i],r=s.a[x.k],n=s.l.length,m=M[x.m],ver=!s.sim&&r;
+function item(){para();liga();const s=sessao,x=s.l[s.i],r=s.a[x.k],n=s.l.length,m=M[x.m],ver=!s.sim&&r;
 $("tr").innerHTML=`<div class="row" style="justify-content:space-between"><b>Item ${s.i+1} de ${n}</b><span id="tm" class="n"></span><button id="tq">${s.sim?"Entregar":"Encerrar"}</button></div><div class="bar"><i style="width:${Object.keys(s.a).length/n*100}%"></i></div>
 <p class="sm mut">${s.sim?(x.p==="P1"?"Conhecimentos básicos":"Conhecimentos específicos"):esc(MAT[m.m]+": "+m.t)}${x.ia?". Item criado por IA: confira na lei":""}</p>${apoio(x)}<p class="item">${esc(x.q)}</p>
 <div class="ans">${[["C","Certo"],["E","Errado"],["B",s.sim?"Em branco":"Não sei"]].map(([v,t])=>`<button data-r="${v}" ${ver?"disabled":""} class="${ver?(v===x.g?"r":v===r?"e":""):r===v?"on":""}" style="${ver?"opacity:1":""}">${t}</button>`).join("")}</div>
@@ -160,12 +171,12 @@ $("tr").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>responde(b.dataset
 $("ta").onclick=()=>{s.i--;guarda();item()};if($("tn"))$("tn").onclick=prox;
 $("tq").onclick=()=>{const b=$("tq");if(s.sim&&!b.dataset.c){b.dataset.c=1;b.textContent="Confirmar entrega";return}encerra()};
 clearInterval(relogio);if(s.sim){const f=()=>{const t=Math.max(0,s.fim-Date.now());if(!$("tm"))return clearInterval(relogio);$("tm").textContent=`${Math.floor(t/36e5)}h${pad(Math.floor(t/6e4)%60)}min`;if(!t)encerra()};f();if(sessao===s&&!s.done)relogio=setInterval(f,5000)}}
-function responde(r){const s=sessao,x=s.l[s.i];if(!s.sim&&s.a[x.k])return;s.a[x.k]=r;if(!s.sim)grava(x,r);guarda();item()}
+function responde(r){const s=sessao,x=s.l[s.i];if(!s.sim&&s.a[x.k])return;para();s.a[x.k]=r;if(!s.sim)grava(x,r,s.tp?.[x.k]);guarda();item()}
 function prox(){const s=sessao;if(s.i===s.l.length-1){if(!s.sim)return encerra();const b=$("tq");b.click();b.focus();return}s.i++;guarda();item()}
 function soma(l,a){let c=0,e=0;for(const x of l){const r=a[x.k];if(r==="C"||r==="E")r===x.g?c++:e++}return{c,e,b:l.length-c-e,l:c-e}}
-function encerra(){clearInterval(relogio);const s=sessao;if(!Object.keys(s.a).length){sessao=null;guarda();return vTreino()}if(s.sim){for(const x of s.l)grava(x,s.a[x.k]||"B");const t=soma(s.l,s.a);put("r",String(s.ini),{l:t.l,c:t.c,e:t.e,b:t.b,n:s.l.length})}s.done=1;guarda();resultado()}
-function resultado(){const s=sessao,l=s.sim?s.l:s.l.filter(x=>s.a[x.k]),t=soma(l,s.a),p=q=>soma(l.filter(x=>x.p===q),s.a).l,g={};l.forEach(x=>(g[M[x.m].m]=g[M[x.m].m]||[]).push(x));const full=l.length>=110&&s.sim,p1=p("P1"),p2=p("P2"),er=l.filter(x=>s.a[x.k]!==x.g);
-$("tr").innerHTML=`<h1>${s.sim?"Resultado do simulado":"Resultado do treino"}</h1><div><div class="n score">${t.l}</div><p>pontos líquidos em ${l.length}: ${t.c} acertos, ${t.e} erros e ${t.b} em branco.</p></div>
+function encerra(){clearInterval(relogio);para();const s=sessao;if(!Object.keys(s.a).length){sessao=null;guarda();return vTreino()}if(s.sim){for(const x of s.l)grava(x,s.a[x.k]||"B",s.tp?.[x.k]);const t=soma(s.l,s.a);put("r",String(s.ini),{l:t.l,c:t.c,e:t.e,b:t.b,n:s.l.length})}s.done=1;guarda();resultado()}
+function resultado(){const s=sessao,l=s.sim?s.l:s.l.filter(x=>s.a[x.k]),t=soma(l,s.a),tl=l.map(x=>s.tp?.[x.k]).filter(Boolean),p=q=>soma(l.filter(x=>x.p===q),s.a).l,g={};l.forEach(x=>(g[M[x.m].m]=g[M[x.m].m]||[]).push(x));const full=l.length>=110&&s.sim,p1=p("P1"),p2=p("P2"),er=l.filter(x=>s.a[x.k]!==x.g);
+$("tr").innerHTML=`<h1>${s.sim?"Resultado do simulado":"Resultado do treino"}</h1><div><div class="n score">${t.l}</div><p>pontos líquidos em ${l.length}: ${t.c} acertos, ${t.e} erros e ${t.b} em branco.</p>${tl.length?`<p>Tempo médio: ${tmp(tl.reduce((a,b)=>a+b,0)/tl.length)} por item. O ritmo da prova é ${tmp(ALVO)}.</p>`:""}</div>
 ${full?`<p style="font-weight:600">Básicos: ${p1} (mínimo 10). Específicos: ${p2} (mínimo 21). ${p1>=10&&p2>=21&&t.l>=36?"Acima dos mínimos. A meta final é 75 ou mais.":"Abaixo de um dos mínimos do edital."}</p>`:""}
 <div class="gap" style="gap:12px">${Object.entries(g).map(([k,v])=>{const z=soma(v,s.a);return`<div style="--c:var(--${k})"><div class="row" style="justify-content:space-between"><b>${MAT[k]}</b><span>${z.l} de ${v.length}</span></div><div class="bar"><i style="width:${Math.max(0,z.l/v.length*100)}%"></i></div></div>`}).join("")}</div>
 <div class="row"><button class="pri" id="rn">Novo treino</button>${er.length?`<button id="re">Refazer ${er.length} que não acertei</button>`:""}<a class="btn" href="#desempenho">Ver desempenho</a></div>
@@ -217,10 +228,41 @@ for(const i of["cnc","cne","ctl"])$(i).oninput=calc;
 function vDes(){const t=conta(()=>1),R=Object.entries(S.r).sort((a,b)=>a[0]-b[0]),est=MODS.filter(m=>S.d["m."+m.id]?.v).length,fr=fracos().slice(0,5),fd=DIAS.filter((d,i)=>parte(i)===1).length;
 $("de").innerHTML=`<h1>${t.n?`${pct(t)}% de aproveitamento líquido`:"Seu desempenho aparece aqui"}</h1><p>${t.n?"Conta acertos menos erros, dividido pelo total de respostas. A meta de 75 pontos equivale a 63%.":"Responda os primeiros itens no Treino para ver seus pontos fortes e fracos."}</p>
 <div class="kk" style="--c:var(--link)"><div><div class="n">${t.n}</div>respostas, para a meta de 4.500</div><div><div class="n">${t.n?Math.round(t.b/t.n*100):0}%</div>em branco</div><div><div class="n">${est} de ${MODS.length}</div>temas estudados</div><div><div class="n">${fd} de ${DIAS.length-1}</div>dias concluídos</div></div>
-<h2>Por matéria</h2><div class="gap" style="gap:14px">${Object.keys(MAT).map(k=>{const c=conta(m=>m.m===k);return`<div style="--c:var(--${k})"><div class="row" style="justify-content:space-between"><b>${MAT[k]}</b><span>${c.n?`${pct(c)}% em ${c.n}`:"sem respostas"}</span></div><div class="bar"><i style="width:${pct(c)}%"></i></div></div>`}).join("")}</div>
+<div id="evo" class="gap"></div>
+<h2>Total por matéria</h2><div class="gap" style="gap:14px">${Object.keys(MAT).map(k=>{const c=conta(m=>m.m===k);return`<div style="--c:var(--${k})"><div class="row" style="justify-content:space-between"><b>${MAT[k]}</b><span>${c.n?`${pct(c)}% em ${c.n}`:"sem respostas"}</span></div><div class="bar"><i style="width:${pct(c)}%"></i></div></div>`}).join("")}</div>
 ${fr.length?`<h2>Estude primeiro</h2><div class="row">${fr.map(m=>chip(m.id)).join("")}</div>`:""}
 <h2>Simulados</h2>${R.length?`<table class="w"><thead><tr><th>Data</th><th>Líquido</th><th>Acertos</th><th>Erros</th><th>Em branco</th></tr></thead><tbody>${R.map(([k,r])=>`<tr><td>${new Date(+k).toLocaleDateString("pt-BR")}</td><td>${r.l} de ${r.n}</td><td>${r.c} acertos</td><td>${r.e} erros</td><td>${r.b} em branco</td></tr>`).join("")}</tbody></table>`:`<p class="mut">Nenhum simulado feito. O primeiro está marcado para 31 de janeiro, com meta de 30 pontos líquidos.</p>`}
-<h2>Metas dos simulados</h2><div class="gap" style="gap:10px">${[["31/1",30],["21/2",42],["7/3",52],["21/3",62],["4/4",70],["11/4",75]].map(([d,n])=>`<div class="row" style="flex-wrap:nowrap"><b style="width:48px;flex:none">${d}</b><div class="bar" style="flex:1;height:22px"><i style="width:${n/120*100}%"></i></div><b style="width:32px">${n}</b></div>`).join("")}</div>`}
+<h2>Metas dos simulados</h2><div class="gap" style="gap:10px">${[["31/1",30],["21/2",42],["7/3",52],["21/3",62],["4/4",70],["11/4",75]].map(([d,n])=>`<div class="row" style="flex-wrap:nowrap"><b style="width:48px;flex:none">${d}</b><div class="bar" style="flex:1;height:22px"><i style="width:${n/120*100}%"></i></div><b style="width:32px">${n}</b></div>`).join("")}</div>`;evolui()}
+
+// Evolução semanal
+let evM="";const ALVO=75;
+function semanas(){const a=[],z=Math.min(segunda(hoje()),segunda(fim)),H={};for(const k in S.d)if(k.startsWith("h.")){const[,w,m]=k.split("."),o=S.d[k];if(evM&&m!==evM)continue;const h=H[w]=H[w]||{c:0,e:0,b:0,s:0,n:0};for(const p in h)h[p]+=o[p]||0}
+for(const d=segunda(DIAS[0].d);d<=z;d.setDate(d.getDate()+7)){const h=H[key(d)]||{c:0,e:0,b:0,s:0,n:0},q=h.c+h.e+h.b;a.push({d:new Date(d),...h,q,liq:q?(h.c-h.e)/q*100:null,med:h.n?h.s/h.n:null})}return a}
+const dm=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1);
+function graf(el,W,{val,max,passo,rot,meta,metaT,col,desc}){const L=el.clientWidth,H=240,l=col?62:46,r=12,t=38,b=30,n=Math.max(W.length,6),bw=(L-l-r)/n,X=i=>l+bw*(i+.5),Y=v=>t+(H-t-b)*(1-Math.max(0,Math.min(v,max))/max),pul=Math.ceil(44/bw),ult=W.findLastIndex(w=>val(w)!==null);let s="";
+for(let v=0;v<=max+.01;v+=passo)s+=`<line x1="${l}" x2="${L-r}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${rot(v)}</text>`;
+W.forEach((w,i)=>{if((W.length-1-i)%pul===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${dm(w.d)}</text>`});
+if(col)W.forEach((w,i)=>{const v=val(w);if(v===null)return;const g=Math.min(24,bw*.6),x=X(i)-g/2,y=Y(v),y0=Y(0),q=Math.min(4,y0-y);s+=`<path class="fi" d="M${x} ${y0}V${y+q}q0 ${-q} ${q} ${-q}H${x+g-q}q${q} 0 ${q} ${q}V${y0}Z"/>`});
+else{let d="",on=false;W.forEach((w,i)=>{const v=val(w);if(v===null){on=false;return}d+=(on?"L":"M")+X(i)+" "+Y(v);on=true});s+=`<path class="ln" d="${d}"/>`}
+s+=`<line x1="${l}" x2="${L-r}" y1="${Y(meta)}" y2="${Y(meta)}" class="me"/><line x1="${l}" x2="${l+26}" y1="9" y2="9" class="me"/><text class="ha" x="${l+34}" y="13">${metaT}</text>`;
+if(!col)W.forEach((w,i)=>{const v=val(w);if(v!==null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" class="${w.q<20?"po":"pt"}"/>`});
+if(ult>=0){const v=val(W[ult]);s+=`<text class="ha fo" x="${X(ult)}" y="${Y(v)-10}" text-anchor="middle">${rot(v)}</text>`}
+W.forEach((w,i)=>{s+=`<rect class="hi" x="${l+bw*i}" y="0" width="${bw}" height="${H}" tabindex="${w.q?0:-1}" data-i="${i}" ${w.q?`role="img" aria-label="${dica(w).replace(/<[^>]+>/g," ")}"`:""}/>`});
+el.innerHTML=`<svg width="${L}" height="${H}" role="group" aria-label="${desc}">${s}</svg><div class="tip" hidden></div>`;const tip=el.querySelector(".tip"),mo=e=>{const z=e.target.closest?.("[data-i]");if(!z||!W[+z.dataset.i].q){tip.hidden=true;return}const i=+z.dataset.i;tip.innerHTML=dica(W[i]);tip.hidden=false;tip.style.left=Math.max(0,Math.min(L-tip.offsetWidth,X(i)-tip.offsetWidth/2))+"px"};
+el.onpointermove=el.onpointerdown=el.onfocusin=mo;el.onpointerleave=e=>{if(e.pointerType==="mouse")tip.hidden=true};el.onfocusout=()=>{tip.hidden=true}}
+const dica=w=>`<b>Semana de ${dm(w.d)}</b><br>${w.liq===null?"Sem respostas":`${Math.round(w.liq)}% líquido`}<br>${w.c} certas, ${w.e} erradas, ${w.b} em branco<br>${w.med===null?"Sem tempo medido":tmp(w.med)+" por item"}`;
+function evolui(){const W=semanas(),u=W.at(-1),pe=W.at(-2),tem=W.some(w=>w.q),tw=W.reduce((a,w)=>({s:a.s+w.s,n:a.n+w.n}),{s:0,n:0}),dif=u&&pe&&u.liq!==null&&pe.liq!==null?Math.round(u.liq)-Math.round(pe.liq):null;
+$("evo").style.setProperty("--c",evM?`var(--${evM})`:"var(--link)");
+$("evo").innerHTML=`<h2>Evolução semanal</h2><label for="evs" style="max-width:320px">Matéria<select id="evs"><option value="">Todas</option>${Object.entries(MAT).map(([k,t])=>`<option value="${k}" ${evM===k?"selected":""}>${t}</option>`).join("")}</select></label>
+${tem?`<div class="kk"><div><div class="n">${u.liq===null?"–":Math.round(u.liq)+"%"}</div>líquido nesta semana${dif===null?"":dif?`, ${Math.abs(dif)} ${Math.abs(dif)===1?"ponto":"pontos"} ${dif>0?"acima":"abaixo"} da anterior`:", igual à anterior"}</div><div><div class="n">${u.q}</div>${u.q===1?"resposta":"respostas"} nesta semana</div><div><div class="n">${u.med===null?"–":tmp(u.med)}</div>por item nesta semana</div></div>
+<div class="gap" style="gap:8px"><h3>Aproveitamento líquido</h3><p class="sm mut">Certas menos erradas, sobre o total. A meta de 75 pontos em 120 equivale a 63%. Ponto vazado: semana com menos de 20 respostas.</p><div class="gf" id="g1"></div></div>
+<div class="gap" style="gap:8px"><h3>Tempo médio por item</h3><p class="sm mut">A estratégia da prova reserva 150 minutos para 120 itens, ou ${tmp(ALVO)} por item. Itens com texto demoram mais.</p>${tw.n?`<div class="gf" id="g2"></div>`:`<p>Ainda não há tempo medido.</p>`}</div>
+<details><summary style="cursor:pointer;font-weight:600">Ver os números em tabela</summary><div style="overflow-x:auto"><table class="w"><thead><tr><th>Semana de</th><th>Líquido</th><th>Respostas</th><th>Certas</th><th>Erradas</th><th>Em branco</th><th>Por item</th></tr></thead><tbody>${W.map(w=>`<tr><td>${dm(w.d)}</td><td>${w.liq===null?"–":Math.round(w.liq)+"%"}</td><td>${w.q}</td><td>${w.c}</td><td>${w.e}</td><td>${w.b}</td><td>${w.med===null?"–":tmp(w.med)}</td></tr>`).join("")}</tbody></table></div></details>`
+:`<p class="box">${evM?"Ainda não há respostas desta matéria no histórico.":"O gráfico começa com as próximas respostas no Treino. As que você já deu contam nos totais acima, mas não têm semana nem tempo registrados."}</p>`}`;
+$("evs").onchange=e=>{evM=e.target.value;evolui();$("evs").focus()};if(!tem)return;
+graf($("g1"),W,{val:w=>w.liq,max:100,passo:25,rot:v=>Math.round(v)+"%",meta:62.5,metaT:"Meta: 63%",desc:"Aproveitamento líquido por semana"});
+if(tw.n){const mx=Math.max(ALVO*1.2,...W.map(w=>w.med||0)),ps=[30,60,120].find(p=>mx/p<=5)||120;graf($("g2"),W,{val:w=>w.med,max:Math.ceil(mx/ps)*ps,passo:ps,rot:tmp,meta:ALVO,metaT:"Ritmo da prova: "+tmp(ALVO),col:true,desc:"Tempo médio por item em cada semana"})}}
+let larg;addEventListener("resize",()=>{if(view!=="desempenho"||larg===innerWidth)return;larg=innerWidth;evolui()});
 
 // Edital
 function vEdital(){const ok=x=>S.d["m."+x]?.v,li=EDITAL.flatMap(b=>b[1]),n=li.filter(i=>i[1].split(" ").every(ok)).length;
@@ -234,6 +276,6 @@ const pcf=()=>{const p=+$("pc").value,v=2*p/100-1;$("pcv").textContent=p+"%";$("
 // Navegação
 let view="hoje";
 function mostra(){const V={hoje:vHoje,cronograma:vCron,treino:vTreino,erros:vErros,cartoes:vCart,discursiva:vDisc,desempenho:vDes,edital:vEdital,leiseca:vLei,...(window.CONTA?{conta:CONTA.tela}:{}),prova(){},resumos(){const h=location.hash.slice(6);location.hash.startsWith("#tema-")&&M[h]?vTema(h):vMods()}};for(const k in V)$("v-"+k).hidden=k!==view;for(const a of $("nav").children){const on=a.hash==="#"+view;on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");if(on)$("nav").scrollLeft=a.offsetLeft-60}V[view]()}
-function rota(){const h=location.hash.slice(1);view=h.startsWith("tema-")?"resumos":h.startsWith("lei-")?"leiseca":$("v-"+h)?h:"hoje";cartaoAberto=false;mostra();scrollTo(0,0)}
+function rota(){if(cro){para();guarda()}const h=location.hash.slice(1);view=h.startsWith("tema-")?"resumos":h.startsWith("lei-")?"leiseca":$("v-"+h)?h:"hoje";cartaoAberto=false;mostra();scrollTo(0,0)}
 addEventListener("hashchange",rota);rota();
 }

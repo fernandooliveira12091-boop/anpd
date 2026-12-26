@@ -103,7 +103,12 @@ mark{background:color-mix(in srgb,var(--c,var(--co)) 22%,var(--bg));color:inheri
 <h2>Calcule a nota</h2><div class="cfg"><label for="cnc">Conteúdo, de 0 a 20<input id="cnc" type="number" min="0" max="20" step="0.5" value="14"></label><label for="cne">Erros de português<input id="cne" type="number" min="0" value="5"></label><label for="ctl">Linhas escritas<input id="ctl" type="number" min="1" max="20" value="20"></label></div><p id="cres"></p></div></div>
 </section>
 
-<section id="v-desempenho" hidden><div class="band"><div class="in gap" id="de"></div></div></section>
+<section id="v-desempenho" hidden>
+<style>
+.gf{position:relative;touch-action:pan-y}.gf svg{display:block;overflow:visible}.gf text{font:13px Inter,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.gf .ha{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.gf .fo{font-weight:600}
+.gr{stroke:var(--line);stroke-width:1}.me{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}.ln{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fi{fill:var(--c)}.pt{fill:var(--c);stroke:var(--bg);stroke-width:2}.po{fill:var(--bg);stroke:var(--c);stroke-width:2}.hi{fill:transparent}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:9px 12px;border-radius:8px;width:max-content;max-width:240px}
+</style><div class="band"><div class="in gap" id="de"></div></div></section>
 
 <section id="v-edital" hidden><div class="band"><div class="in gap" id="ed"></div></div></section>
 <section id="v-prova" hidden>
