@@ -63,10 +63,11 @@ $("rb").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset
 $("rb").oninput=e=>{const d=e.target.dataset;if(d.h){rf.b[+d.j][+d.h]=e.target.value.slice(0,5);olha()}};
 if($("rmais"))$("rmais").onclick=()=>{rf.b.push(["","19:00","21:00"]);vRot();$("rb").lastElementChild.querySelector("button").focus()};
 $("rs").onchange=e=>{rf.s=+e.target.value;rf.fixo=true;olha()};$("ri").onchange=e=>{rf.i=e.target.value;olha()};
-if($("rpad"))$("rpad").onclick=()=>{rf=null;put("d","rot",{v:{pad:1}});location.hash="hoje"};
+if($("rpad"))$("rpad").onclick=()=>{rf=null;put("d","rot",{v:{pad:1}});praHoje()};
 $("rok").onclick=()=>{if(ROTINA.erro(rf))return;const r=ROTINA.gera(rf,...antesDe()),n0=rf.i;
 for(const k in S.d){if(!S.d[k]?.v)continue;const m=k.match(/^(\d{4}-\d\d-\d\d)\./);if(m&&m[1]>=n0)put("d",k,{v:false});else if(/^pos\.d\d/.test(k))put("d",k,{v:0});else if(/^a\./.test(k)&&/^\d{4}-/.test(S.d[k].v)&&S.d[k].v>=n0)put("d",k,{v:""})}
-rf=null;put("d","rot",{v:r.v});trocaRot();location.hash="hoje"}}
+rf=null;put("d","rot",{v:r.v});trocaRot();praHoje()}}
+function praHoje(){if(location.hash==="#hoje")rota();else location.hash="hoje"}
 // O que fica do plano atual ao mudar a rotina: dias com algo feito não mudam; dia passado em branco vira folga e o conteúdo volta à fila.
 function antesDe(){const v=rotV(),n0=ROTINA.num(new Date(rf.i+"T00:00")),p=[],feitos=[];if(v.novo)return[];const i0=v.p?ROTINA.num(new Date(v.i+"T00:00")):0;if(n0<=i0)return[];
 for(let n=i0;n<n0;n++){const c=v.p?v.p[n-i0]:"o",ok=marcado(ROTINA.dia(n));p.push(ok?c:"n");if(ok)feitos.push(...(c==="o"?[n]:/^[cg]/.test(c)?c.slice(1).split(".").map(Number):[]))}
