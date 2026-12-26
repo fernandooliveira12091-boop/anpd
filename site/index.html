@@ -23,7 +23,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;border-botto
 nav .scroll{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:1180px;margin:auto;padding:0 max(0px,8px)}
 nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 13px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:#fff}
 </style>
-<nav aria-label="Seções"><div class="scroll" id="nav"><a href="#hoje">Hoje</a><a href="#cronograma">Cronograma</a><a href="#resumos">Resumos</a><a href="#leiseca">Lei seca</a><a href="#treino">Treino</a><a href="#cartoes">Cartões</a><a href="#discursiva">Discursiva</a><a href="#desempenho">Desempenho</a><a href="#edital">Edital</a><a href="#prova">Prova</a></div></nav>
+<nav aria-label="Seções"><div class="scroll" id="nav"><a href="#hoje">Hoje</a><a href="#cronograma">Cronograma</a><a href="#resumos">Resumos</a><a href="#leiseca">Lei seca</a><a href="#treino">Treino</a><a href="#erros">Erros</a><a href="#cartoes">Cartões</a><a href="#discursiva">Discursiva</a><a href="#desempenho">Desempenho</a><a href="#edital">Edital</a><a href="#prova">Prova</a></div></nav>
 <main>
 <section id="v-hoje">
 <style>
@@ -37,17 +37,17 @@ nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;p
 </style>
 <div class="hero band"><div class="in"><div class="hl"><div class="n big" id="faltam">116</div><h1 id="htitle">dias para a prova</h1><p class="sub" id="hsub" style="margin-top:14px">18 de abril de 2027, domingo à tarde.</p></div>
 <div><div class="mon" id="mon"></div><div class="map" id="map"></div><div class="key"><span><i style="background:#ffffff38"></i>A estudar</span><span><i style="background:#fff"></i>Concluído</span><span><i style="background:#ffb39f"></i>Simulado</span><span><i style="background:var(--hot)"></i>Prova</span></div></div></div></div>
-<div class="band"><div class="in gap"><div class="row" style="justify-content:space-between"><div><h2 id="dtitle"></h2><p class="mut" id="dsub"></p></div><div class="row"><button id="dprev">Dia anterior</button><button id="dnow">Hoje</button><button id="dnext">Próximo dia</button></div></div><div id="tasks"></div></div></div>
+<div class="band"><div class="in gap"><div class="row" style="justify-content:space-between"><div><h2 id="dtitle"></h2><p class="mut" id="dsub"></p></div><div class="row"><button id="dprev">Dia anterior</button><button id="dnow">Hoje</button><button id="dnext">Próximo dia</button></div></div><div id="atr" class="box gap" style="gap:12px" hidden></div><div id="tasks"></div></div></div>
 </section>
 
 <section id="v-cronograma" hidden>
 <style>
 .wk{border-top:1.5px solid var(--line)}.wk summary{cursor:pointer;padding:16px 0;font:600 18px/1.3 "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:12px}.wk summary::after{content:"+";font-size:22px}.wk[open] summary::after{content:"–"}
-.dd{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line);align-items:center}.dd.s{background:color-mix(in srgb,var(--hot) 13%,var(--bg));margin:0 -10px;padding-inline:10px;border-radius:8px}.dots{display:inline-flex;gap:4px;margin-left:8px}.dots i{width:10px;height:10px;border-radius:9px;background:var(--c)}
+.dd{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-top:1px solid var(--line);align-items:center}.dd.s{background:color-mix(in srgb,var(--hot) 13%,var(--bg));margin:0 -10px;padding-inline:10px;border-radius:8px}.dd.at{grid-template-columns:66px minmax(0,1fr)}.dd.at .row{grid-column:2}#atr summary{cursor:pointer;font-weight:600;padding:8px 0}.dots{display:inline-flex;gap:4px;margin-left:8px}.dots i{width:10px;height:10px;border-radius:9px;background:var(--c)}
 .ph{display:grid;grid-template-columns:39fr 35fr 41fr;gap:4px}.ph div{padding:14px;color:#fff;background:var(--co);min-height:104px}.ph div:nth-child(2){background:#0b2fae}.ph div:nth-child(3){background:#071f78}.ph b{display:block;font:600 18px/1.15 "Space Grotesk",sans-serif;margin-bottom:6px}
 @media(max-width:600px){.ph{grid-template-columns:minmax(0,1fr)}.ph div{min-height:0}.dd{grid-template-columns:66px minmax(0,1fr) auto}}
 </style>
-<div class="band"><div class="in gap"><h1>Cronograma até a prova</h1><p>O edital fecha em 7 de março. Cada tema volta para revisão 1, 7 e 30 dias depois do estudo, de forma automática, na tela Hoje.</p>
+<div class="band"><div class="in gap"><h1>Cronograma até a prova</h1><p>O edital fecha em 7 de março. Cada tema volta para revisão 1, 7 e 30 dias depois do estudo, de forma automática, na tela Hoje. Se atrasar, a mesma tela encaixa as pendências nos próximos dias.</p>
 <div class="ph"><div><b>Base</b>24/12 a 31/1. LGPD inteira, atos, poderes, Leis 8.112 e 9.784.</div><div><b>Fechamento</b>1/2 a 7/3. ECA Digital, Marco Civil, regulação e Constitucional.</div><div><b>Revisão</b>8/3 a 17/4. Lei seca, erros e três simulados.</div></div><div id="weeks"></div></div></div>
 </section>
 
@@ -86,6 +86,8 @@ mark{background:color-mix(in srgb,var(--c,var(--co)) 22%,var(--bg));color:inheri
 </style>
 <div class="band"><div class="in gap" id="tr"></div></div>
 </section>
+
+<section id="v-erros" hidden><div class="band"><div class="in gap" id="er"></div></div></section>
 
 <section id="v-cartoes" hidden>
 <style>.fc{background:var(--co);color:#fff;border-radius:14px;min-height:300px;padding:clamp(22px,5vw,48px);display:grid;align-content:center;gap:18px;text-align:center;justify-items:center}.fc .n{font-size:clamp(24px,3.6vw,36px);line-height:1.2}.fc p{font-size:19px}</style>
