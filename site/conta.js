@@ -4,7 +4,10 @@
 const $ = i => document.getElementById(i), main = document.querySelector("main"), nav = document.querySelector("nav"), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const abreApp = () => { document.documentElement.classList.remove("espera"); const s = document.createElement("script"); s.src = "app.js"; document.body.append(s); };
 async function api(rota, corpo, metodo = corpo ? "POST" : "GET", extra = {}) {
-  const r = await fetch("/api/" + rota, { method: metodo, cache: "no-store", credentials: "same-origin", headers: { ...(corpo ? { "content-type": "application/json" } : {}), ...(window.CONTA ? { "x-usuario": CONTA.id } : {}) }, body: corpo && JSON.stringify(corpo), ...extra });
+  let r;
+  try { r = await fetch("/api/" + rota, { method: metodo, cache: "no-store", credentials: "same-origin", headers: { ...(corpo ? { "content-type": "application/json" } : {}), ...(window.CONTA ? { "x-usuario": CONTA.id } : {}) }, body: corpo && JSON.stringify(corpo), ...extra }); }
+  catch (e) { APP.fora(true); throw e; }
+  APP.fora(r.status >= 500);
   const j = (r.headers.get("content-type") || "").includes("json") ? await r.json() : null;
   if (r.ok && j) return j;
   if (window.CONTA && (r.status === 401 || j?.outra)) location.reload();
@@ -44,7 +47,10 @@ ${aviso}<button type="submit" class="pri">${T[0]}</button>
   });
 }
 
-const SOLTO = "anpd27";
+const SOLTO = "anpd27", QUEM = "anpd27-quem";
+// Quem usou por último neste aparelho, para abrir sem internet. Sai daqui ao sair da conta ou quando a sessão cai.
+const quem = x => { try { if (x === undefined) return JSON.parse(localStorage.getItem(QUEM)); x ? localStorage.setItem(QUEM, JSON.stringify(x)) : localStorage.removeItem(QUEM); } catch { return null; } };
+const temLocal = id => { try { return !!localStorage.getItem(SOLTO + ":" + id); } catch { return false; } };
 function comeca(eu, dados) {
   const ver = {}, ls = SOLTO + ":" + eu.id;
   window.CONTA = {
@@ -62,7 +68,7 @@ function comeca(eu, dados) {
   const s = document.createElement("section"); s.id = "v-conta"; s.hidden = true; main.append(s);
   abreApp();
 }
-const limpa = ls => { try { localStorage.removeItem(ls); localStorage.removeItem(ls + "-s"); localStorage.removeItem(ls + "-a"); } catch {} };
+const limpa = ls => { try { localStorage.removeItem(ls); localStorage.removeItem(ls + "-s"); localStorage.removeItem(ls + "-a"); if (ls !== SOLTO) quem(null); } catch {} };
 const temSolto = () => { try { const o = JSON.parse(localStorage.getItem(SOLTO)); return !!o && Object.values(o).some(g => g && Object.keys(g).length); } catch { return false; } };
 
 async function tela(eu) {
@@ -71,8 +77,10 @@ async function tela(eu) {
 <div class="row"><button class="pri" id="csair">Sair</button><span id="csm" class="mut" role="status"></span></div>
 ${temSolto() ? `<div class="box gap" id="csolto"><h3>Há progresso de antes do login neste navegador</h3><p>Se ele for seu, traga para a sua conta. Se for de outra pessoa, deixe como está.</p><div><button id="ctraz">Trazer para a minha conta</button></div></div>` : ""}
 ${eu.admin ? `<h2>Usuários</h2><p>Você administra o site. Quem esquecer a senha precisa de um código seu. Você não vê a senha nem o progresso de ninguém por aqui.</p><div id="cus"><p class="mut">Carregando.</p></div><p id="cusm" role="status" style="font-weight:600"></p>` : ""}
+<h2>Aplicativo no celular</h2><div data-passos class="gap" style="gap:10px"></div>
 <h2>Trocar senha</h2><form id="fs" class="gap"><input type="text" name="usuario" autocomplete="username" value="${esc(eu.usuario)}" hidden>${campo("atual", "Senha atual", "password", "current-password")}${campo("nova", "Nova senha", "password", "new-password", "Pelo menos 10 caracteres.")}${aviso}<div><button type="submit">Trocar senha</button></div></form>
 <h2>Excluir conta</h2><p>Apaga a conta e todo o progresso. Não dá para desfazer.</p><form id="fx" class="gap">${campo("confirma", "Digite sua senha para confirmar", "password", "current-password")}${aviso}<div><button type="submit" style="border-color:var(--no);color:var(--no)">Excluir minha conta</button></div></form></div></div>`;
+  APP.mostra();
   $("csair").onclick = async () => {
     const b = $("csair"); b.disabled = true; $("csm").textContent = "Salvando.";
     try { await CONTA.salvaTudo(); await api("sair", {}); limpa(CONTA.ls); CONTA.fechada = true; location.hash = ""; location.reload(); }
@@ -104,15 +112,18 @@ async function lista(eu) {
   if (!location.protocol.startsWith("http")) return abreApp();
   let r;
   try {
-    r = await fetch("/api/eu", { cache: "no-store" });
+    r = await fetch("/api/eu", { cache: "no-store", signal: AbortSignal.timeout(quem() ? 6000 : 20000) });
     const tipo = r.headers.get("content-type") || "";
-    if (!tipo.includes("json")) { if (r.status < 500) return abreApp(); throw 0; }
+    if (!tipo.includes("json")) { if (r.status < 500) { quem({ solto: 1 }); return abreApp(); } throw 0; }
     const j = await r.json();
-    if (j.semBanco) return abreApp();
-    if (r.status === 401) return porta();
+    if (j.semBanco) { quem({ solto: 1 }); return abreApp(); }
+    if (r.status === 401) { quem(null); return porta(); }
     if (!r.ok) throw 0;
-    comeca(j, await api("dados"));
+    const d = await api("dados", undefined, "GET", { signal: AbortSignal.timeout(20000) }); quem({ id: j.id, usuario: j.usuario }); comeca(j, d);
   } catch {
+    const q = quem();
+    if (q?.solto) return abreApp();
+    if (q?.id && temLocal(q.id)) { comeca(q, {}); return APP.fora(true); }
     document.documentElement.classList.remove("espera"); nav.hidden = true; for (const s of main.children) s.hidden = true;
     const d = document.createElement("div"); d.className = "band"; d.innerHTML = `<div class="in gap"><h1>Não consegui abrir sua conta</h1><p>Pode ser a internet ou uma falha passageira do servidor. O que você já salvou continua guardado.</p><div><button class="pri">Tentar de novo</button></div></div>`; d.querySelector("button").onclick = () => location.reload(); main.append(d);
   }

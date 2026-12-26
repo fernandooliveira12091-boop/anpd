@@ -18,10 +18,11 @@ let raiz="";
 function junta(g,o){let falta=false,mudou=false;for(const k in o)if(!S[g][k]||S[g][k].t<o[k].t){S[g][k]=o[k];mudou=true}for(const k in S[g])if(!o[k]||o[k].t<S[g][k].t)falta=true;if(mudou)local();return[mudou,falta]}
 (async()=>{try{if(!window.claude?.use)return;const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;base=db;raiz="data/users/"+id;
 const visto=new Set();for(const g of G)db.doc(raiz+"/"+g).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let o={};try{if(s.exists)o=JSON.parse(s.data().v)}catch{return}const [m,f]=junta(g,o);visto.add(g);if(visto.size===G.length)pronto=true;if(f&&pronto)agenda(g);if(m&&livre())mostra()})}catch{}})();
-const livre=()=>!sessao&&view!=="discursiva"&&view!=="conta"&&!cartaoAberto&&document.activeElement?.tagName!=="TEXTAREA";
+const livre=()=>!(sessao&&view==="treino")&&view!=="discursiva"&&view!=="conta"&&!cartaoAberto&&document.activeElement?.tagName!=="TEXTAREA";
 if(window.CONTA){pronto=true;const recebe=D=>{let m=false;for(const g of G){const[a,f]=junta(g,D[g]||{});m=m||a;if(f)agenda(g)}return m};recebe(CONTA.dados);
 CONTA.salvaTudo=async()=>{for(const g of[...sujo])if(!await envia(g))throw 0};CONTA.traz=o=>{for(const g of G)if(o[g]&&typeof o[g]==="object"){junta(g,o[g]);agenda(g)}};
-document.addEventListener("visibilitychange",async()=>{if(CONTA.fechada)return;if(document.hidden){for(const g of sujo)envia(g,true)}else try{if(recebe(await CONTA.busca())&&livre())mostra()}catch{}})}
+const sinc=async()=>{try{if(recebe(await CONTA.busca())&&livre())mostra()}catch{return}for(const g of[...sujo])envia(g)};document.addEventListener("visibilitychange",()=>{if(CONTA.fechada)return;if(document.hidden){for(const g of sujo)envia(g,true)}else sinc()});
+addEventListener("online",()=>{if(!CONTA.fechada)sinc()});setInterval(()=>{if(!CONTA.fechada&&!document.hidden&&APP.sem)sinc()},30000)}
 let sample=null;(async()=>{try{sample=await window.claude?.use?.("sample")||null}catch{}if(sample){$("dia").hidden=false;if(view==="resumos"||view==="treino"&&!sessao)mostra()}})();
 
 // Repetição espaçada

@@ -8,6 +8,7 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 - 46 resumos por tema e mapa do edital
 - Lei seca dirigida, com leitura diária e artigos em destaque
 - 832 itens certo ou errado comentados e simulados com nota líquida
+- Aplicativo no celular, com uso sem internet e envio do progresso quando a conexão volta
 - Evolução semanal por matéria, com tempo médio por item
 - Replanejamento de tarefas atrasadas e caderno de erros com motivo e anotação
 - 70 cartões de memória
@@ -52,7 +53,7 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | Arquivo | Conteúdo |
 | --- | --- |
 | `wrangler.jsonc` | Configuração do Worker |
-| `worker.js` | Entrada: envia `/api/*` para a API e o resto para os arquivos |
+| `worker.js` | Entrada: envia `/api/*` para a API, monta o `sw.js` e entrega os arquivos |
 | `api.js` | API de contas e progresso |
 | `site/index.html` | Estrutura e estilos |
 | `site/conta.js` | Login, cadastro e tela Conta; carrega o `app.js` |
@@ -64,6 +65,10 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/questoes-2.js` | Segundo lote de itens e textos de apoio de Português |
 | `site/cronograma.js` | Plano dia a dia |
 | `site/leiseca.js` | Artigos, destaques e plano de leitura |
+| `site/instala.js` | Instalação no celular, aviso de conexão e de versão nova |
+| `site/sw.js` | Cópia do site no aparelho para uso sem internet |
+| `site/app.webmanifest`, `site/icones/` | Nome, cores e ícones do aplicativo |
+| `site/fontes/` | Fontes Inter e Space Grotesk, com a licença |
 | `site/_headers` | Cabeçalhos de segurança dos arquivos estáticos |
 
 Só a pasta `site/` vai para a internet como arquivo.
