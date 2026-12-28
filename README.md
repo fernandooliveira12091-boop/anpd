@@ -75,6 +75,7 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/questoes-4.js` | Português com textos longos originais |
 | `site/questoes-5.js` | Itens difíceis de Administrativo e Constitucional |
 | `site/questoes-6.js` | Itens difíceis de Dados, ECA Digital, Marco Civil, Regulação e Ética |
+| `site/discursivas.js` | 12 temas novos (24 no total), espelho por tópico, resposta-modelo e fundamentos |
 | `site/aulas-2.js` | Aulas completas de Português |
 | `site/aulas-3.js` | Aulas de Administrativo e Constitucional, segunda parte |
 | `site/aulas-4.js`, `site/aulas-5.js` | Aulas dos demais temas |
