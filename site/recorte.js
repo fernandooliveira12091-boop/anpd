@@ -8,9 +8,9 @@ const pronto=op("readonly",s=>s.getAllKeys()).then(l=>l.forEach(k=>ids.add(k)),(
 let lib;const carrega=()=>lib||(lib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="pdf/pdf.min.js";s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="pdf/pdf.worker.min.js";ok(pdfjsLib)};s.onerror=()=>{lib=null;s.remove();no(new Error("leitor"))};document.head.append(s)}));
 
 // Linhas de texto na ordem de leitura: página, coluna e altura.
-async function linhas(doc){const L=[];
+async function linhas(doc,fundo=.96){const L=[];
 for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),v=pg.getViewport({scale:1}),W=v.width,H=v.height,c=await pg.getTextContent(),it=[];
-for(const i of c.items){if(!i.str.trim())continue;const[x,y]=v.convertToViewportPoint(i.transform[4],i.transform[5]),h=i.height||Math.hypot(i.transform[2],i.transform[3])||10;if(y<H*.05||y>H*.96||Math.abs(i.transform[1])>.1)continue;it.push({x,y,w:i.width,h,s:i.str})}
+for(const i of c.items){if(!i.str.trim())continue;const[x,y]=v.convertToViewportPoint(i.transform[4],i.transform[5]),h=i.height||Math.hypot(i.transform[2],i.transform[3])||10;if(y<H*.05||y>H*fundo||Math.abs(i.transform[1])>.1)continue;it.push({x,y,w:i.width,h,s:i.str})}
 // Uma linha que atravessa o meio da página é faixa ou instrução, não é questão.
 const meio=W/2,larga=i=>i.x<meio-25&&i.x+i.w>meio+25,dir=it.filter(i=>i.x>=meio-4&&i.x<meio+45).length,duas=dir>=3&&it.filter(larga).length<it.length*.5;
 for(const col of duas?[0,1]:[0]){const C=it.filter(i=>!duas||(i.x>=meio-4?1:0)===col).sort((a,b)=>a.y-b.y||a.x-b.x),R=[];
@@ -20,12 +20,12 @@ const n=ls.filter(l=>!l.larga);if(!ls.length)continue;const xs=(n.length?n:ls).m
 return L}
 
 // Acha os números das questões: a sequência crescente mais longa, encostada na margem da coluna.
-function numeros(L,de,ate){const C=[];L.forEach((l,j)=>{const m=/^0?(\d{1,3})(?=\s|$)/.exec(l.s);if(m&&!l.larga&&Math.abs(l.r)<9&&+m[1]>=de&&+m[1]<=ate)C.push({j,n:+m[1],v:1-(+m[1]-de)*.6,a:null})});
+function numeros(L,de,ate){const C=[];L.forEach((l,j)=>{const m=/^(?:q\s*uest[ãa]o\s*)?0?(\d{1,3})(?=\s|$|_)/i.exec(l.s);if(m&&!l.larga&&Math.abs(l.r)<9&&+m[1]>=de&&+m[1]<=ate)C.push({j,n:+m[1],v:1-(+m[1]-de)*.6,a:null})});
 let b=null;for(const c of C){for(const d of C){if(d===c)break;if(d.n<c.n){const v=d.v+1-(c.n-d.n-1)*.6;if(v>c.v){c.v=v;c.a=d}}}if(!b||c.v>b.v)b=c}
 const o={};for(;b;b=b.a)o[b.n]=b.j;return o}
 
 function analisa(L,de,ate,multi){const N=numeros(L,de,ate),ns=Object.keys(N).map(Number).sort((a,b)=>a-b),q={};let ctx=null,longo=null;
-const lixo=l=>/^(espaço livre|rascunho)\b/i.test(l.s),pedaco=(a,b)=>{const o=[];for(let j=a;j<b;j++){const l=L[j],u=o.at(-1);if(lixo(l)||l.larga)continue;if(u&&u.p===l.p&&u.col===l.col){u.y1=l.y1;u.b=j}else o.push({p:l.p,col:l.col,x0:l.e-5,x1:l.f+5,y0:l.y0-3,y1:l.y1,a:j,b:j})}for(const s of o){const n=L[s.b+1];s.y1=Math.min(s.y1+3,n&&n.p===s.p&&n.col===s.col?Math.max(s.y1,n.y0-1):1e4)}return o};
+const lixo=l=>/^(espaço livre|área livre|rascunho)(?=\s|$)/i.test(l.s),pedaco=(a,b)=>{const o=[];for(let j=a;j<b;j++){const l=L[j],u=o.at(-1);if(lixo(l)||l.larga)continue;if(u&&u.p===l.p&&u.col===l.col){u.y1=l.y1;u.b=j}else o.push({p:l.p,col:l.col,x0:l.e-5,x1:l.f+5,y0:l.y0-3,y1:l.y1,a:j,b:j})}for(const s of o){const n=L[s.b+1];s.y1=Math.min(s.y1+3,n&&n.p===s.p&&n.col===s.col?Math.max(s.y1,n.y0-1):1e4)}return o};
 const contexto=(a,b)=>{const t=L.slice(a,b).map(l=>l.s).join(" "),c={id:a,s:pedaco(a,b),n:b-a,t,ate:999};if(multi){const m=/quest(?:ões|ão)[^.]{0,30}?(\d{1,3})\s*(?:a|à|e|até)\s*(\d{1,3})/i.exec(t);if(m)c.ate=+m[2]}if(b-a>=9)longo=c;return c};
 if(!ns.length)return q;
 if(!multi){let a=N[ns[0]];while(a>0&&!L[a-1].larga&&L[a-1].p===L[N[ns[0]]].p)a--;if(a<N[ns[0]])ctx=contexto(a,N[ns[0]])}
@@ -37,7 +37,7 @@ const cs=ctx?[ctx]:[];if(ctx&&longo&&longo!==ctx&&ctx.n<9&&/\btexto\b/i.test(ctx
 q[n]={s:pedaco(a,c),t:L.slice(a,c).map(l=>l.s).join(" "),c:cs,p:L[a].p};
 if(c<b){const r=L.slice(c,b).map(l=>l.s).join(" ");if(multi?/quest(ões|ão)\s[^.]{0,30}\d|texto (a seguir|abaixo)|text [IV\d]/i.test(r):/julgu/i.test(r))ctx=contexto(c,b)}});return q}
 
-const documento=id=>docs[id]||(docs[id]=(async()=>{const l=await carrega(),b=await op("readonly",s=>s.get(id));if(!b)throw new Error("sem arquivo");const doc=await l.getDocument({data:new Uint8Array(b.slice(0)),isEvalSupported:false}).promise,p=PROVAS.find(x=>x.id===id),t=p.r.replace(/\s/g,"").length;return{doc,q:analisa(await linhas(doc),p.i,p.i+t-1,p.m)}})().catch(e=>{delete docs[id];throw e}));
+const documento=id=>docs[id]||(docs[id]=(async()=>{const l=await carrega(),b=await op("readonly",s=>s.get(id));if(!b)throw new Error("sem arquivo");const doc=await l.getDocument({data:new Uint8Array(b.slice(0)),isEvalSupported:false}).promise,p=PROVAS.find(x=>x.id===id),t=p.r.replace(/\s/g,"").length;return{doc,q:analisa(await linhas(doc,p.f),p.i,p.i+t-1,p.m)}})().catch(e=>{delete docs[id];throw e}));
 
 // Desenha uma página por vez e guarda só as duas últimas, para poupar memória no celular.
 let fila=Promise.resolve(),pags=[];const DENS=Math.min(2,Math.max(1.5,devicePixelRatio||1));
