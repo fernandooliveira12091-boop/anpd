@@ -131,3 +131,4 @@ mark{background:color-mix(in srgb,var(--c,var(--co)) 22%,var(--bg));color:inheri
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .esq{border-top:1px solid var(--line);padding:16px 0;display:grid;gap:10px}.esq h3,.esq p{margin:0}.modelo{border-left:3px solid var(--link);padding-left:16px;line-height:1.7}.modelo p+p{margin-top:12px}#despb h2{margin-top:24px}#despb h2:first-child{margin-top:0}
 #despb h2{margin-bottom:8px}.modelo{margin-bottom:10px}
+.sims{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.sims>div{border-top:3px solid var(--link);padding-top:14px;align-content:start}.sims h4{margin:0}.sims .gap{gap:10px}.sims button{justify-self:start}.lista small{display:block;font-weight:400;color:var(--mut)}
