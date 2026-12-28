@@ -57,7 +57,8 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `wrangler.jsonc` | Configuração do Worker |
 | `worker.js` | Entrada: envia `/api/*` para a API, monta o `sw.js` e entrega os arquivos |
 | `api.js` | API de contas e progresso |
-| `site/index.html` | Estrutura e estilos |
+| `site/index.html` | Estrutura das telas, navegação e ícones Lucide |
+| `site/estilo.css` | Design system: cores, tipografia, componentes, navegação e estilos de cada tela |
 | `site/conta.js` | Login, cadastro e tela Conta; carrega o `app.js` |
 | `site/app.js` | Telas, treino, simulado, repetição espaçada e progresso |
 | `site/conteudo-dados.js` | Resumos de proteção de dados, ECA Digital e Marco Civil |

@@ -1,7 +1,7 @@
 // Entrada, cadastro e conta. Carrega app.js depois de saber quem está usando.
 // Sem banco configurado, ou aberto como arquivo local, o site funciona sem login, com progresso só no navegador.
 {
-const $ = i => document.getElementById(i), main = document.querySelector("main"), nav = document.querySelector("nav"), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const $ = i => document.getElementById(i), main = document.querySelector("main"), esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const abreApp = () => { document.documentElement.classList.remove("espera"); const s = document.createElement("script"); s.src = "app.js"; document.body.append(s); };
 async function api(rota, corpo, metodo = corpo ? "POST" : "GET", extra = {}) {
   let r;
@@ -30,7 +30,7 @@ function liga(form, faz) {
 const aviso = `<p role="alert" style="font-weight:600;color:var(--no)"></p>`;
 
 function porta(modo = "entrar") {
-  document.documentElement.classList.remove("espera"); nav.hidden = true; for (const s of main.children) s.hidden = s.id !== "v-porta";
+  document.documentElement.classList.remove("espera"); document.documentElement.classList.add("sem-nav"); for (const s of main.children) s.hidden = s.id !== "v-porta";
   let v = $("v-porta"); if (!v) { v = document.createElement("section"); v.id = "v-porta"; main.append(v); }
   const T = { entrar: ["Entrar", "Seu progresso fica guardado na sua conta."], cadastro: ["Criar conta", "Você precisa do código de convite de quem administra o site."], redefinir: ["Nova senha", "Peça um código ao administrador. Ele vale por 24 horas."] }[modo];
   v.innerHTML = `<div class="hero band"><div style="max-width:460px;margin:auto"><p style="font-weight:600">Estudo ANPD 2027</p><h1 style="margin-top:10px">${T[0]}</h1><p style="margin-top:10px">${T[1]}</p></div></div>
@@ -57,7 +57,7 @@ const temLocal = id => { try { return !!localStorage.getItem(SOLTO + ":" + id); 
 function comeca(eu, dados) {
   const ver = {}, ls = SOLTO + ":" + eu.id;
   window.CONTA = {
-    id: eu.id, ls, dados: Object.fromEntries(Object.entries(dados).map(([g, x]) => (ver[g] = x.v, [g, x.d]))),
+    id: eu.id, usuario: eu.usuario, ls, dados: Object.fromEntries(Object.entries(dados).map(([g, x]) => (ver[g] = x.v, [g, x.d]))),
     // Devolve null se gravou ou os dados do servidor se outro aparelho gravou antes.
     async grava(g, d, fim) {
       const c = { v: ver[g] || 0, d };
@@ -67,7 +67,7 @@ function comeca(eu, dados) {
     async busca() { const o = await api("dados"); for (const g in o) ver[g] = o[g].v; return Object.fromEntries(Object.entries(o).map(([g, x]) => [g, x.d])); },
     tela: () => tela(eu)
   };
-  const a = document.createElement("a"); a.href = "#conta"; a.textContent = "Conta"; $("nav").append(a);
+  document.querySelectorAll("[data-conta]").forEach(x => x.hidden = false);
   const s = document.createElement("section"); s.id = "v-conta"; s.hidden = true; main.append(s);
   abreApp();
 }
@@ -128,7 +128,7 @@ async function lista(eu) {
     const q = quem();
     if (q?.solto) return abreApp();
     if (q?.id && temLocal(q.id)) { comeca(q, {}); return APP.fora(true); }
-    document.documentElement.classList.remove("espera"); nav.hidden = true; for (const s of main.children) s.hidden = true;
+    document.documentElement.classList.remove("espera"); document.documentElement.classList.add("sem-nav"); for (const s of main.children) s.hidden = true;
     const d = document.createElement("div"); d.className = "band"; d.innerHTML = `<div class="in gap"><h1>Não consegui abrir sua conta</h1><p>Pode ser a internet ou uma falha passageira do servidor. O que você já salvou continua guardado.</p><div><button class="pri">Tentar de novo</button></div></div>`; d.querySelector("button").onclick = () => location.reload(); main.append(d);
   }
 })();
