@@ -9,7 +9,7 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 - 46 temas em até três níveis: aula completa, resumo estratégico e revisão rápida, com critério de domínio
 - Jurisprudência conferida, com fonte e itens próprios
 - Lei seca dirigida, com leitura diária e artigos em destaque
-- 1.330 itens certo ou errado comentados e simulados com nota líquida
+- 1.450 itens certo ou errado comentados e simulados com nota líquida
 - Leitura guiada do texto das leis, no ritmo escolhido
 - Aplicativo no celular, com uso sem internet e envio do progresso quando a conexão volta
 - Evolução semanal por matéria, com tempo médio por item
