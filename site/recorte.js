@@ -11,17 +11,19 @@ let lib;const carrega=()=>lib||(lib=new Promise((ok,no)=>{const s=document.creat
 async function linhas(doc,fundo=.96){const L=[];
 for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),v=pg.getViewport({scale:1}),W=v.width,H=v.height,c=await pg.getTextContent(),it=[];
 for(const i of c.items){if(!i.str.trim())continue;const[x,y]=v.convertToViewportPoint(i.transform[4],i.transform[5]),h=i.height||Math.hypot(i.transform[2],i.transform[3])||10;if(y<H*.05||y>H*fundo||Math.abs(i.transform[1])>.1)continue;it.push({x,y,w:i.width,h,s:i.str})}
-// Uma linha que atravessa o meio da página é faixa ou instrução, não é questão.
-const meio=W/2,larga=i=>i.x<meio-25&&i.x+i.w>meio+25,dir=it.filter(i=>i.x>=meio-4&&i.x<meio+45).length,duas=dir>=3&&it.filter(larga).length<it.length*.5;
-for(const col of duas?[0,1]:[0]){const C=it.filter(i=>!duas||(i.x>=meio-4?1:0)===col).sort((a,b)=>a.y-b.y||a.x-b.x),R=[];
+// Uma linha que atravessa o meio da página é faixa ou instrução, não é questão. O vão entre colunas tem cerca de 10 pontos; entre palavras, 3.
+const meio=W/2;for(const i of it){const m=it.filter(o=>Math.abs(o.y-i.y)<2.5),e=Math.max(...m.filter(o=>o.x<meio).map(o=>o.x+o.w)),d=Math.min(...m.filter(o=>o.x>=meio-4).map(o=>o.x));i.lg=e>meio+3||e>meio-25&&d<meio+25&&d-e<6}
+const larga=i=>i.lg,dir=it.filter(i=>i.x>=meio-4&&i.x<meio+45).length,duas=dir>=3&&it.filter(larga).length<it.length*.5;
+for(const col of duas?[0,1]:[0]){const C=it.filter(i=>!duas||(i.x>=meio-4&&!i.lg?1:0)===col).sort((a,b)=>a.y-b.y||a.x-b.x),R=[];
 for(const i of C){const u=R.at(-1);if(u&&Math.abs(u.y-i.y)<Math.max(3,i.h*.3))u.i.push(i);else R.push({y:i.y,i:[i]})}
 const ls=R.map(r=>{r.i.sort((a,b)=>a.x-b.x);const h=Math.max(...r.i.map(i=>i.h));return{p,col,x:r.i[0].x,x1:Math.max(...r.i.map(i=>i.x+i.w)),y0:r.y-h*.85,y1:r.y+h*.28,s:r.i.map(i=>i.s).join(" ").replace(/\s+/g," ").trim(),x2:r.i.find((i,n)=>n&&i.s.trim())?.x,larga:duas&&r.i.some(larga)}});
 const n=ls.filter(l=>!l.larga);if(!ls.length)continue;const xs=(n.length?n:ls).map(l=>l.x).sort((a,b)=>a-b),e=xs[Math.floor(xs.length*.03)],f=Math.max(...(n.length?n:ls).map(l=>l.x1));for(const l of ls){l.r=l.x-e;l.e=e;l.f=duas?Math.min(f,col?W:meio+6):f;L.push(l)}}}
 return L}
 
+const CMD=/julgu|judge the/i;
 // Acha os números das questões: a sequência crescente mais longa, encostada na margem da coluna.
 function numeros(L,de,ate){const C=[];L.forEach((l,j)=>{const m=/^(?:q\s*uest[ãa]o\s*)?0?(\d{1,3})(?=\s|$|_)/i.exec(l.s);if(m&&!l.larga&&Math.abs(l.r)<9&&+m[1]>=de&&+m[1]<=ate)C.push({j,n:+m[1],v:1-(+m[1]-de)*.6,a:null})});
-let b=null;for(const c of C){for(const d of C){if(d===c)break;if(d.n<c.n){const v=d.v+1-(c.n-d.n-1)*.6;if(v>c.v){c.v=v;c.a=d}}}if(!b||c.v>b.v)b=c}
+let b=null;for(const c of C){for(const d of C){if(d===c)break;if(d.n<c.n){const v=d.v+1-(c.n-d.n-1)*.6;if(v>=c.v){c.v=v;c.a=d}}}if(!b||c.v>b.v)b=c}
 const o={};for(;b;b=b.a)o[b.n]=b.j;return o}
 
 function analisa(L,de,ate,multi){const N=numeros(L,de,ate),ns=Object.keys(N).map(Number).sort((a,b)=>a-b),q={};let ctx=null,longo=null;
@@ -31,11 +33,11 @@ if(!ns.length)return q;
 if(!multi){let a=N[ns[0]];while(a>0&&!L[a-1].larga&&L[a-1].p===L[N[ns[0]]].p)a--;if(a<N[ns[0]])ctx=contexto(a,N[ns[0]])}
 ns.forEach((n,k)=>{const a=N[n],b=k<ns.length-1?N[ns[k+1]]:L.length;let c=b;
 if(multi){let e=-1;for(let j=a;j<b;j++)if(/^\(?E\)/.test(L[j].s))e=j;if(e>=0){c=e+1;while(c<b&&L[c].r>5&&!L[c].larga)c++}}
-else{const ind=(L[a].x2??L[a+1]?.x??L[a].x+18)-L[a].e;c=a+1;while(c<b&&Math.abs(L[c].r-ind)<=5&&!L[c].larga)c++;const r=L.slice(c,b).map(l=>l.s).join(" ");if(k<ns.length-1&&!/julgu/i.test(r))c=b}
+else{const ind=(L[a].x2??L[a+1]?.x??L[a].x+18)-L[a].e;c=a+1;while(c<b&&Math.abs(L[c].r-ind)<=5&&!L[c].larga)c++;const r=L.slice(c,b).map(l=>l.s).join(" ");if(k<ns.length-1&&!CMD.test(r))c=b}
 if(ctx&&n>ctx.ate)ctx=null;
 const cs=ctx?[ctx]:[];if(ctx&&longo&&longo!==ctx&&ctx.n<9&&/\btexto\b/i.test(ctx.t))cs.unshift(longo);
 q[n]={s:pedaco(a,c),t:L.slice(a,c).map(l=>l.s).join(" "),c:cs,p:L[a].p};
-if(c<b){const r=L.slice(c,b).map(l=>l.s).join(" ");if(multi?/quest(ões|ão)\s[^.]{0,30}\d|texto (a seguir|abaixo)|text [IV\d]/i.test(r):/julgu/i.test(r))ctx=contexto(c,b)}});return q}
+if(c<b){const r=L.slice(c,b).map(l=>l.s).join(" ");if(multi?/quest(ões|ão)\s[^.]{0,30}\d|texto (a seguir|abaixo)|text [IV\d]/i.test(r):CMD.test(r))ctx=contexto(c,b)}});return q}
 
 const documento=id=>docs[id]||(docs[id]=(async()=>{const l=await carrega(),b=await op("readonly",s=>s.get(id));if(!b)throw new Error("sem arquivo");const doc=await l.getDocument({data:new Uint8Array(b.slice(0)),isEvalSupported:false}).promise,p=PROVAS.find(x=>x.id===id),t=p.r.replace(/\s/g,"").length;return{doc,q:analisa(await linhas(doc,p.f),p.i,p.i+t-1,p.m)}})().catch(e=>{delete docs[id];throw e}));
 
