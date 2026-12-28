@@ -229,7 +229,7 @@ a:[["1º","Dolo","Só conduta [[dolosa]]; divergência de interpretação exige 
 ["9º","Enriquecimento ilícito","Vantagem patrimonial [[indevida]].","exigir dano ao erário","D"],
 ["10","Lesão ao erário","Ação ou omissão [[dolosa]] com perda patrimonial [[efetiva]].","forma culposa","D"],
 ["11","Princípios","Rol [[taxativo]]; sem suspensão de direitos políticos.","rol exemplificativo","D"],
-["12","Sanções","Direitos políticos: até [[14]] anos no art. 9º e [[12]] no art. 10. Multa no art. 11: até [[24]] vezes a remuneração.","trocar os prazos","D"],
+["12","Sanções","Direitos políticos: até [[14]] anos no art. 9º e [[12]] no art. 10. Multa no art. 11: até [[24]] vezes a remuneração. STF: a perda da função alcança [[todas]] as funções, salvo exceção fundamentada.","trocar os prazos","D"],
 ["14 a 18-A","Ação","Ministério Público [[e ente lesado]] têm legitimidade.","exclusividade do Ministério Público",""],
 ["21","Outras esferas","Absolvição criminal não encerra a ação de modo [[automático]], segundo o STF.","efeito automático",""],
 ["23","Prescrição","[[8 anos]]; após interrupção recomeça [[inteiro]]; teto de [[20 anos]] segundo o STF.","recomeça pela metade","A"]]},
