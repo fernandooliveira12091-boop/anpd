@@ -114,13 +114,22 @@ async function rotas(req, env, rota) {
     const a = await db.prepare("SELECT dados, versao FROM progresso WHERE usuario_id = ? AND grupo = ?").bind(u.id, g).first();
     return json({ v: a?.versao || 0, d: a ? JSON.parse(a.dados) : {} }, 409);
   }
-  if (r === "POST senha" || r === "POST excluir") {
+  if (r === "POST senha" || r === "POST excluir" || r === "POST usuario") {
     const b = await corpo(req), atual = chave(b.atual);
     await tenta(db, "senha:" + u.id, 8);
     if (!await igual(await sha(u.sal + atual), u.senha)) throw new Erro(403, "Senha atual incorreta.");
     if (rota[0] === "excluir") {
       if (u.admin && await db.prepare("SELECT 1 FROM usuarios WHERE id <> ?").bind(u.id).first()) throw new Erro(400, "Você é o administrador. Exclua antes as outras contas.");
       await apaga(db, u.id); return json({ ok: true }, 200, { "set-cookie": cookie("", 0) }); }
+    // O usuário entra na derivação da chave: ao trocá-lo, a mesma senha gera outra chave, gravada junto.
+    if (rota[0] === "usuario") {
+      const novo = nome(b.usuario), s = sorteio(16), senha = await sha(s + chave(b.chave));
+      if (novo === u.usuario) throw new Erro(400, "Esse já é o seu usuário.");
+      const ok = await db.prepare("UPDATE OR IGNORE usuarios SET usuario = ?, sal = ?, senha = ? WHERE id = ? RETURNING usuario").bind(novo, s, senha, u.id).first();
+      if (!ok) throw new Erro(409, "Esse usuário já existe. Escolha outro.");
+      await db.prepare("DELETE FROM sessoes WHERE usuario_id = ? AND token <> ?").bind(u.id, u.token).run();
+      return json({ usuario: ok.usuario });
+    }
     const sal = sorteio(16);
     await db.batch([
       db.prepare("UPDATE usuarios SET sal = ?, senha = ? WHERE id = ?").bind(sal, await sha(sal + chave(b.chave)), u.id),

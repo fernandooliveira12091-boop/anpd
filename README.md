@@ -39,7 +39,7 @@ O domínio personalizado é mantido no painel, em **Domains**. O arquivo não de
 
 As tabelas são criadas sozinhas no primeiro acesso à API. As próximas publicações mantêm o secret.
 
-A senha é derivada no navegador (PBKDF2, 600 mil iterações) e o servidor guarda só um hash com sal. O login protege o progresso de cada pessoa. O conteúdo de estudo continua público, porque são arquivos estáticos.
+A senha é derivada no navegador (PBKDF2, 600 mil iterações) e o servidor guarda só um hash com sal. O usuário entra nessa derivação, por isso trocá-lo na tela Conta pede a senha e grava uma chave nova. O login protege o progresso de cada pessoa. O conteúdo de estudo continua público, porque são arquivos estáticos.
 
 ### Testar no computador
 

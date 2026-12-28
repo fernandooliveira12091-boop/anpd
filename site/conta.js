@@ -76,12 +76,14 @@ const temSolto = () => { try { const o = JSON.parse(localStorage.getItem(SOLTO))
 
 async function tela(eu) {
   const v = $("v-conta");
-  v.innerHTML = `<div class="band"><div class="in gap" style="max-width:760px"><h1>Conta de ${esc(eu.usuario)}</h1><p>Seu progresso é salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>
+  v.innerHTML = `<div class="band"><div class="in gap" style="max-width:760px"><h1>Conta de <span id="cnome">${esc(CONTA.nome() || eu.usuario)}</span></h1><p>Seu progresso é salvo na sua conta e aparece em qualquer aparelho em que você entrar.</p>
 <div class="row"><button class="pri" id="csair">Sair</button><span id="csm" class="mut" role="status"></span></div>
 ${temSolto() ? `<div class="box gap" id="csolto"><h3>Há progresso de antes do login neste navegador</h3><p>Se ele for seu, traga para a sua conta. Se for de outra pessoa, deixe como está.</p><div><button id="ctraz">Trazer para a minha conta</button></div></div>` : ""}
 ${eu.admin ? `<h2>Usuários</h2><p>Você administra o site. Quem esquecer a senha precisa de um código seu. Você não vê a senha nem o progresso de ninguém por aqui.</p><div id="cus"><p class="mut">Carregando.</p></div><p id="cusm" role="status" style="font-weight:600"></p>` : ""}
 ${CONTA.rotina?.() ? `<h2>Dias e horas de estudo</h2><p>${esc(CONTA.rotina())}</p><div><a class="btn" href="#rotina">${CONTA.rotina().startsWith("Ainda") ? "Montar a rotina" : "Mudar dias e horas"}</a></div>` : ""}
 <h2>Aplicativo no celular</h2><div data-passos class="gap" style="gap:10px"></div>
+<h2>Seus dados</h2><form id="fn" class="gap">${campo("nome", "Nome", "text", "given-name", "Aparece na tela Hoje e aqui. Deixe em branco para usar o nome do usuário.").replace("required", "").replace('maxlength="200"', 'maxlength="40"').replace('autocapitalize="none"', 'autocapitalize="words"')}${aviso}<div><button type="submit">Salvar nome</button></div></form>
+<form id="fu" class="gap">${campo("novo", "Usuário para entrar", "text", "username", "De 3 a 60 letras sem acento, números, ponto, traço ou @.")}${campo("senhau", "Sua senha, para confirmar", "password", "current-password")}${aviso}<div><button type="submit">Trocar usuário</button></div></form>
 <h2>Trocar senha</h2><form id="fs" class="gap"><input type="text" name="usuario" autocomplete="username" value="${esc(eu.usuario)}" hidden>${campo("atual", "Senha atual", "password", "current-password")}${campo("nova", "Nova senha", "password", "new-password", "Pelo menos 10 caracteres.")}${aviso}<div><button type="submit">Trocar senha</button></div></form>
 <h2>Excluir conta</h2><p>Apaga a conta e todo o progresso. Não dá para desfazer.</p><form id="fx" class="gap">${campo("confirma", "Digite sua senha para confirmar", "password", "current-password")}${aviso}<div><button type="submit" style="border-color:var(--no);color:var(--no)">Excluir minha conta</button></div></form></div></div>`;
   APP.mostra();
@@ -91,6 +93,16 @@ ${CONTA.rotina?.() ? `<h2>Dias e horas de estudo</h2><p>${esc(CONTA.rotina())}</
     catch { b.disabled = false; $("csm").textContent = "Não consegui salvar o que falta. Confira a internet e tente de novo."; }
   };
   if ($("ctraz")) $("ctraz").onclick = () => { try { CONTA.traz(JSON.parse(localStorage.getItem(SOLTO))); limpa(SOLTO); $("csolto").innerHTML = "<p>Pronto. O progresso agora está na sua conta.</p>"; } catch { $("csolto").append("Não consegui ler esse progresso."); } };
+  $("nome").value = CONTA.nome(); $("novo").value = eu.usuario;
+  const bom = (m, t) => { m.style.color = "var(--ok)"; m.textContent = t; };
+  liga($("fn"), async (d, m) => { const n = d.nome.replace(/\s+/g, " ").trim(); CONTA.nome(n); $("nome").value = n; $("cnome").textContent = n || eu.usuario; bom(m, "Nome salvo."); });
+  // A senha continua a mesma, mas a chave dela muda com o usuário.
+  liga($("fu"), async (d, m) => {
+    m.style.color = "var(--no)"; const n = d.novo.trim().toLowerCase(); if (n === eu.usuario) throw new Error("Esse já é o seu usuário.");
+    eu.usuario = CONTA.usuario = (await api("usuario", { usuario: n, atual: await deriva(eu.usuario, d.senhau), chave: await deriva(n, d.senhau) })).usuario; quem({ id: eu.id, usuario: eu.usuario });
+    $("senhau").value = ""; $("novo").value = eu.usuario; $("fs").usuario.value = eu.usuario; $("cnome").textContent = CONTA.nome() || eu.usuario; if (eu.admin) lista(eu);
+    bom(m, `Pronto. Agora você entra como ${eu.usuario}, com a mesma senha. Os outros aparelhos foram desconectados.`);
+  });
   liga($("fs"), async (d, m) => { await api("senha", { atual: await deriva(eu.usuario, d.atual), chave: await deriva(eu.usuario, d.nova) }); $("fs").reset(); m.style.color = "var(--ok)"; m.textContent = "Senha trocada. Os outros aparelhos foram desconectados."; });
   liga($("fx"), async d => { await api("excluir", { atual: await deriva(eu.usuario, d.confirma) }); limpa(CONTA.ls); CONTA.fechada = true; location.hash = ""; location.reload(); });
   if (eu.admin) lista(eu);

@@ -20,6 +20,8 @@ function junta(g,o){let falta=false,mudou=false;for(const k in o)if(!S[g][k]||S[
 const visto=new Set();for(const g of G)db.doc(raiz+"/"+g).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;let o={};try{if(s.exists)o=JSON.parse(s.data().v)}catch{return}const [m,f]=junta(g,o);visto.add(g);if(visto.size===G.length)pronto=true;if(f&&pronto)agenda(g);if(m&&livre())mostra()})}catch{}})();
 const livre=()=>!paginaL()&&view!=="rotina"&&!(sessao&&view==="treino")&&view!=="discursiva"&&view!=="provas"&&view!=="conta"&&!cartaoAberto&&document.activeElement?.tagName!=="TEXTAREA";
 if(window.CONTA){pronto=true;const recebe=D=>{let m=false;for(const g of G){const[a,f]=junta(g,D[g]||{});m=m||a;if(f)agenda(g)}return m};recebe(CONTA.dados);local();{const s=document.createElement("section");s.id="v-rotina";s.hidden=true;s.innerHTML=`<div class="band"><div class="in gap" id="rt" style="max-width:760px"></div></div>`;document.querySelector("main").append(s)}
+// Nome de exibição, guardado com o progresso. Sem argumento, lê; com argumento, grava.
+CONTA.nome=n=>n===undefined?S.d.nome?.v||"":put("d","nome",{v:n.slice(0,40)});
 CONTA.rotina=()=>{const v=rotV();return v?.novo?"Ainda não montada.":!v?.b?"Você usa o plano original, de cerca de 32 horas por semana.":v.b.some(x=>x[3])?[1,2,3,4,5,6,0].filter(w=>ROTINA.minutos(v.b,w)).map(w=>DS[w]+" "+tempo(ROTINA.minutos(v.b,w))).join(", ")+". Simulados "+DP[v.s]+".":v.b.map(x=>[1,2,3,4,5,6,0].filter(w=>x[0].includes(w)).map(w=>DS[w]).join(", ")+", das "+x[1].replace(":","h")+" às "+x[2].replace(":","h")).join(". ")+". Simulados "+DP[v.s]+"."};
 CONTA.salvaTudo=async()=>{for(const g of[...sujo])if(!await envia(g))throw 0};CONTA.traz=o=>{for(const g of G)if(o[g]&&typeof o[g]==="object"){junta(g,o[g]);agenda(g)}};
 const sinc=async()=>{try{if(recebe(await CONTA.busca())&&livre())mostra()}catch{return}for(const g of[...sujo])envia(g)};document.addEventListener("visibilitychange",()=>{if(CONTA.fechada)return;if(document.hidden){for(const g of sujo)envia(g,true)}else sinc()});
@@ -138,7 +140,7 @@ vHoje();const d=box.querySelector("details");if(d&&ab)d.open=true;box.querySelec
 return postas}
 const ico=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const icoT=t=>t.D.k==="p"?"prova":t.D.k==="x"&&t.k==="a"?"sono":t.D.k==="s"&&t.k==="a"?"tempo":{a:"resumos",l:"leiseca",b:t.D.k==="s"?"erros":"cartoes",c:"treino",v:"provas",w:"discursiva",x:"nota"}[t.k]||"itens";
-const nomeU=()=>{const n=(window.CONTA?.usuario||"").split("@")[0].split(/[._+-]/).find(x=>/[a-z]{2}/.test(x))||"";return n.replace(/\d+$/,"").replace(/^./,c=>c.toUpperCase())};
+const nomeU=()=>{if(S.d.nome?.v)return S.d.nome.v;const n=(window.CONTA?.usuario||"").split("@")[0].split(/[._+-]/).find(x=>/[a-z]{2}/.test(x))||"";return n.replace(/\d+$/,"").replace(/^./,c=>c.toUpperCase())};
 // Saudação, progresso do dia, próxima atividade e semana. Tudo sai das mesmas tarefas da lista.
 function painel(T,fz,vez,i){const h=new Date().getHours(),u=nomeU(),n=T.length,p=n?Math.round(fz/n*100):0,ehHoje=sel===i,D=DIAS[sel],q=n-fz;
 $("ola").textContent=(h<5||h>=18?"Boa noite":h<12?"Bom dia":"Boa tarde")+(u?", "+u:"");
