@@ -324,7 +324,33 @@ a:[["CDC, 6º e 14","Direitos e serviço","Responsabilidade [[objetiva]] pelo de
 ["CDC, 43","Bancos de dados","Acesso do consumidor e correção; informação negativa por até [[5 anos]].","10 anos",""],
 ["CDC, 49","Arrependimento","[[7 dias]] em compra fora do estabelecimento, [[sem]] motivo.","exigir defeito","A"],
 ["Lei 11.419, 1º a 3º","Assinatura e prazo","Petição válida até as [[24 horas]] do último dia.","fim do expediente forense",""],
-["Lei 11.419, 4º e 5º","Publicação e intimação","Publicação no primeiro dia útil [[após]] a disponibilização; intimação automática em [[10 dias corridos]].","mesmo dia da disponibilização","A"]]}
+["Lei 11.419, 4º e 5º","Publicação e intimação","Publicação no primeiro dia útil [[após]] a disponibilização; intimação automática em [[10 dias corridos]].","mesmo dia da disponibilização","A"]]},
+{id:"dlai",t:"Decreto da LAI",n:"Decreto 7.724/2012",m:"adm",g:"adm7",u:"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/decreto/d7724.htm",
+d:"Está escrito no edital. Regulamenta a lei só no Executivo federal. Selos por aposta: compare sempre com a Lei 12.527.",
+a:[["1º a 6º","Alcance e conceitos","Vale para o [[Poder Executivo federal]]. Não alcança informação [[sigilosa por outra lei]].","aplicar a estados e municípios",""],
+["7º a 10","Transparência ativa e SIC","Divulgação [[independentemente]] de pedido; o SIC recebe, registra e orienta.","divulgação só mediante pedido",""],
+["11 a 14","Pedido","Não se atende pedido [[genérico]], [[desproporcional]] ou que exija trabalho adicional. Vedado exigir [[motivos]].","exigir justificativa do interessado","A"],
+["15 a 18","Prazos","[[20 dias]], mais [[10]], com justificativa [[antes]] do fim do prazo inicial.","justificar a prorrogação depois do vencimento","A"],
+["19 e 20","Negativa e documento preparatório","Acesso ao documento preparatório [[a partir da edição]] do ato ou decisão.","sigilo permanente do parecer","A"],
+["21 a 24","Recursos e reclamação","Autoridade superior, autoridade máxima, [[CGU]] e [[Comissão Mista]]. Omissão gera [[reclamação]], a partir de 30 dias do pedido.","recorrer direto à Comissão Mista","A"],
+["25 a 30","Classificação e competência","Prazos de [[25, 15 e 5]] anos. [[Vedada]] a delegação nos graus ultrassecreto e secreto; admitida no reservado.","delegação do grau secreto, que a lei admite e o decreto proíbe","A"],
+["31 a 38","TCI e reavaliação","Cópia do TCI à Comissão Mista em [[30 dias]], nos graus ultrassecreto e secreto. Documento com graus diferentes segue o [[mais elevado]].","graus tratados pela média",""],
+["45 a 54","Comissão Mista","Revisão a cada [[4 anos]]; sem deliberação, desclassificação [[automática]]. Prorrogação [[única]] do ultrassecreto.","renovação do grau secreto","A"],
+["55 a 62","Informações pessoais","Restrição de até [[100 anos]], [[sem depender]] de classificação.","exigir classificação para restringir","A"],
+["63 a 66","Entidades privadas e responsabilidade","Entidade que recebe [[recursos públicos]] deve publicar estatuto, dirigentes e ajustes.","excluir entidades sem fins lucrativos",""]]},
+{id:"dsig",t:"Credenciamento e informação classificada",n:"Decreto 7.845/2012",m:"adm",g:"adm7",u:"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/decreto/d7845.htm",
+d:"Está escrito no edital e quase não aparece em cursos. Priorize credenciamento, necessidade de conhecer e expedição. Selos por aposta.",
+a:[["1º a 6º","Conceitos e órgãos","Órgão central: [[Núcleo de Segurança e Credenciamento]], no [[GSI]].","atribuir à CGU ou à ANPD","A"],
+["7º a 16","Credenciamento","Órgãos de registro nível [[1 e 2]] e postos de controle habilitam pessoas e entidades.","credencial dada por qualquer chefia",""],
+["17 a 20","Acesso","Exige [[necessidade de conhecer]] e [[credencial]]. Sem credencial, só em caráter [[excepcional]], com termo de compromisso.","credencial basta","A"],
+["21 a 31","Documento controlado e expedição","Envelope [[duplo]]; o externo [[não]] indica o grau de sigilo.","grau de sigilo no envelope externo","A"],
+["32 a 45","Reprodução, guarda e sistemas","A reprodução recebe o [[mesmo grau]] de sigilo do original.","cópia com grau menor",""]]},
+{id:"dcom",t:"Decreto do comércio eletrônico",n:"Decreto 7.962/2013",m:"dig",g:"dig",u:"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm",
+d:"Regulamenta o CDC na contratação pela internet. Atende ao item do edital sobre relações comerciais pela internet. Selos por aposta.",
+a:[["1º a 3º","Informações no site","Nome, [[CPF ou CNPJ]], endereço físico e eletrônico, características e despesas, em local de [[destaque]].","exigir só e-mail de contato",""],
+["4º","Atendimento facilitado","[[Sumário]] do contrato antes da contratação; resposta às demandas em até [[5 dias]]; segurança no tratamento de dados.","resposta em 30 dias","A"],
+["5º","Arrependimento","Pela [[mesma ferramenta]] da contratação; rescinde os contratos [[acessórios]] sem ônus.","manter o seguro ou o financiamento","A"],
+["6º a 9º","Oferta e sanções","Descumprimento sujeita às sanções do [[art. 56 do CDC]].","sanção penal automática",""]]}
 ];
 const RG="https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd",DOU="https://www.in.gov.br/en/web/dou/-/resolucao-cd/anpd-n-";
 const RURL={1:RG+"/resolucao-cd-anpd-no1-2021",2:RG+"/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022",4:DOU+"4-de-24-de-fevereiro-de-2023-466146077",15:DOU+"15-de-24-de-abril-de-2024-556243024",18:DOU+"18-de-16-de-julho-de-2024-572632074",19:RG+"/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024",36:"https://higa.me/notas/regimento-interno-anpd"};
@@ -390,11 +416,11 @@ cf 60 60
 cf 97 97
 
 mul
-mci 7 8
+mci 7 8;dcom
 dig
 imp
-lai 1 20
-lai 21 34
+lai 1 20;dlai 1 24
+lai 21 34;dlai 25 66;dsig
 mul;imp
 lindb
 le

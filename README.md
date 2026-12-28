@@ -6,9 +6,10 @@ Site de estudo para o concurso da ANPD (Cebraspe), cargo de Especialista em Regu
 
 - Cronograma diário de 24/12/2026 até a prova, com revisões de 1, 7 e 30 dias
 - Plano montado pela rotina de cada conta nova: dias, horários e dia do simulado
-- 46 resumos por tema e mapa do edital
+- 46 temas em até três níveis: aula completa, resumo estratégico e revisão rápida, com critério de domínio
+- Jurisprudência conferida, com fonte e itens próprios
 - Lei seca dirigida, com leitura diária e artigos em destaque
-- 832 itens certo ou errado comentados e simulados com nota líquida
+- 924 itens certo ou errado comentados e simulados com nota líquida
 - Leitura guiada do texto das leis, no ritmo escolhido
 - Aplicativo no celular, com uso sem internet e envio do progresso quando a conexão volta
 - Evolução semanal por matéria, com tempo médio por item
@@ -68,6 +69,9 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/questoes-2.js` | Segundo lote de itens e textos de apoio de Português |
 | `site/cronograma.js` | Plano dia a dia |
 | `site/rotina.js` | Monta o plano a partir da rotina de contas novas. As contas sem rotina gravada seguem `cronograma.js` |
+| `site/aulas.js` | Aulas completas, por tema |
+| `site/jurisprudencia.js` | Julgados, com fonte e situação |
+| `site/questoes-3.js` | Itens difíceis, com casos concretos |
 | `site/textos-lei.js` | Texto das normas nos trechos do plano, usado na leitura guiada |
 | `site/leiseca.js` | Artigos, destaques e plano de leitura |
 | `site/instala.js` | Instalação no celular, aviso de conexão e de versão nova |
