@@ -112,3 +112,7 @@ O progresso usa o identificador de cada item, formado pelo tema e pela posição
 ## Auditoria dos itens (28/12/2026)
 
 Os 832 itens da primeira versão foram relidos um a um: 183 foram reescritos no mesmo lugar (a posição do item é a chave do progresso) e 10 tiveram o gabarito alterado junto com o enunciado. Critérios: exigir aplicação da regra a um caso, retirar respostas óbvias, reduzir palavras que entregam o gabarito e citar o fundamento.
+
+## Tela de questões
+
+O bloco do dia, as provas anteriores, o treino e os simulados mostram uma questão por vez, com as mesmas peças em `app.js` (`qTopo`, `qId`, `qOps`, `qPe`): tempo com pausa, progresso, riscar alternativa, botão Responder e mapa para revisar. As questões que dependem de um PDF ainda não escolhido no aparelho ficam no fim do bloco.
