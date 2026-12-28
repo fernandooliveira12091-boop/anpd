@@ -44,7 +44,7 @@ ${aviso}<button type="submit" class="pri">${T[0]}</button>
   liga(v.querySelector("form"), async d => {
     if (d.repete !== undefined && d.repete !== d.senha) throw new Error("As senhas não são iguais.");
     const eu = await api(modo, { usuario: d.usuario, chave: await deriva(d.usuario, d.senha), convite: d.convite, codigo: d.codigo });
-    // Conta nova começa pela tela de rotina. As que já existem não têm esta marca e seguem no plano pronto.
+    // Conta nova começa pela tela de rotina. As outras seguem no plano original até a pessoa mudar os dias e as horas.
     if (modo === "cadastro") { const g = { rot: { v: { novo: 1 }, t: Date.now() } }; try { await api("dados/d", { v: 0, d: g }, "PUT"); } catch { try { localStorage.setItem("anpd27:" + eu.id, JSON.stringify({ d: g })); } catch {} } }
     location.reload();
   });
@@ -80,7 +80,7 @@ async function tela(eu) {
 <div class="row"><button class="pri" id="csair">Sair</button><span id="csm" class="mut" role="status"></span></div>
 ${temSolto() ? `<div class="box gap" id="csolto"><h3>Há progresso de antes do login neste navegador</h3><p>Se ele for seu, traga para a sua conta. Se for de outra pessoa, deixe como está.</p><div><button id="ctraz">Trazer para a minha conta</button></div></div>` : ""}
 ${eu.admin ? `<h2>Usuários</h2><p>Você administra o site. Quem esquecer a senha precisa de um código seu. Você não vê a senha nem o progresso de ninguém por aqui.</p><div id="cus"><p class="mut">Carregando.</p></div><p id="cusm" role="status" style="font-weight:600"></p>` : ""}
-${CONTA.rotina?.() ? `<h2>Sua rotina</h2><p>${esc(CONTA.rotina())}</p><div><a class="btn" href="#rotina">${CONTA.rotina().startsWith("Ainda") ? "Montar" : "Mudar"} a rotina</a></div>` : ""}
+${CONTA.rotina?.() ? `<h2>Dias e horas de estudo</h2><p>${esc(CONTA.rotina())}</p><div><a class="btn" href="#rotina">${CONTA.rotina().startsWith("Ainda") ? "Montar a rotina" : "Mudar dias e horas"}</a></div>` : ""}
 <h2>Aplicativo no celular</h2><div data-passos class="gap" style="gap:10px"></div>
 <h2>Trocar senha</h2><form id="fs" class="gap"><input type="text" name="usuario" autocomplete="username" value="${esc(eu.usuario)}" hidden>${campo("atual", "Senha atual", "password", "current-password")}${campo("nova", "Nova senha", "password", "new-password", "Pelo menos 10 caracteres.")}${aviso}<div><button type="submit">Trocar senha</button></div></form>
 <h2>Excluir conta</h2><p>Apaga a conta e todo o progresso. Não dá para desfazer.</p><form id="fx" class="gap">${campo("confirma", "Digite sua senha para confirmar", "password", "current-password")}${aviso}<div><button type="submit" style="border-color:var(--no);color:var(--no)">Excluir minha conta</button></div></form></div></div>`;

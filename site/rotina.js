@@ -1,5 +1,5 @@
 // Plano montado a partir da rotina de cada usuário. Só vale para contas que gravaram uma rotina em S.d.rot:
-// {b: [[dias da semana, início, fim]], s: dia do simulado, i: primeiro dia, p: [um código por dia]}.
+// {b: [[dias da semana, início, fim, 1 se a pessoa informou só a quantidade de horas]], s: dia do simulado, i: primeiro dia, p: [um código por dia]}.
 // Sem rotina gravada, DIAS e LEITURA continuam como em cronograma.js e leiseca.js.
 // Códigos: n folga, o dia do plano pronto, c conteúdo, w revisão da semana, g revisão geral, f temas fracos, s simulado, x descanso, p prova.
 // Os números depois da letra são posições no plano pronto.
@@ -17,9 +17,10 @@ const ROTINA = (() => {
   const blocos = (b, w) => b.filter(x => x[0].includes(w)).map(x => [min(x[1]), min(x[2])]).sort((a, c) => a[0] - c[0]);
   const minutos = (b, w) => blocos(b, w).reduce((s, x) => s + x[1] - x[0], 0);
 
-  // Horário de um pedaço do dia, que começa depois de `ini` minutos de estudo.
+  // Horário de um pedaço do dia, que começa depois de `ini` minutos de estudo. Quem informou só as horas vê a duração.
   function horario(b, w, ini, dur) {
     const o = [];
+    if (b.some(x => x[3] && x[0].includes(w))) return dur < 60 ? dur + " min" : hora(dur);
     for (const [a, z] of blocos(b, w)) {
       const t = z - a;
       if (ini >= t) { ini -= t; continue; }
