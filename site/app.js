@@ -269,7 +269,7 @@ let cro=null;const liga=()=>{const s=sessao,x=s&&!s.done&&s.l[s.i];cro=x&&view==
 function para(){if(!cro)return;const{s,k,t}=cro;cro=null;s.tp=s.tp||{};s.tp[k]=(s.tp[k]||0)+Math.min(300,(Date.now()-t)/1000)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cro){para();guarda()}}else liga()});
 const tmp=s=>{s=Math.round(s);return s<60?s+"s":Math.floor(s/60)+"min"+(s%60?pad(s%60)+"s":"")};
-function grava(x,r,s){hist(x,r,s);const o=S.q[x.k]||{},ok=r===x.g;put("q",x.k,{c:(o.c||0)+(r!=="B"&&ok),e:(o.e||0)+(r!=="B"&&!ok),n:(o.n||0)+(r==="B"),u:ok?1:0,t:key(hoje()),r:ok?(o.r||0)+(o.p&&o.t!==key(hoje())?1:0):0,...agendaRev(o,ok)})}
+function grava(x,r,s){hist(x,r,s);const o=S.q[x.k]||{},ok=r===x.g;put("q",x.k,{c:(o.c||0)+(r!=="B"&&ok),e:(o.e||0)+(r!=="B"&&!ok),n:(o.n||0)+(r==="B"),u:ok?1:0,y:key(hoje()),r:ok?(o.r||0)+(o.p&&o.y!==key(hoje())?1:0):0,...agendaRev(o,ok)})}
 function escolhe(ms,o,n){let a=itens().filter(x=>!ms||ms.includes(x.m));if(o==="novos"){const nv=shuf(a.filter(x=>!S.q[x.k])),rs=shuf(a.filter(x=>S.q[x.k]));a=[...nv,...rs]}else if(o==="erros")a=shuf(a.filter(x=>S.q[x.k]&&!S.q[x.k].u));else if(o==="due")a=shuf(a.filter(x=>vencido(S.q[x.k])));else if(o==="dif"){a=a.filter(x=>x.d);a=[...shuf(a.filter(x=>!S.q[x.k])),...shuf(a.filter(x=>S.q[x.k]))]}else a=shuf(a);return agrupa(a.slice(0,n))}
 // Itens do mesmo texto de apoio ficam em sequência, como na prova.
 function agrupa(l){const v=new Set,o=[];for(const x of l){if(v.has(x))continue;for(const y of x.tx?l.filter(z=>z.tx===x.tx):[x]){v.add(y);o.push(y)}}return o}
