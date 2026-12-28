@@ -78,6 +78,8 @@ Depois rode `npx wrangler dev`. O banco usado é local, separado do real. Não u
 | `site/discursivas.js` | 12 temas novos (24 no total), espelho por tópico, resposta-modelo e fundamentos |
 | `site/edital.js` | Matriz do edital por subtópico, complementos das aulas e itens das lacunas |
 | `site/provas.js` | Provas anteriores do Cebraspe e da FGV: links oficiais, gabarito definitivo e tema de cada item. Sem enunciados. |
+| `site/recorte.js` | Recorta as questões do dia a partir do PDF oficial que a pessoa escolhe. O arquivo fica só no navegador (IndexedDB) e nunca vai ao servidor. |
+| `site/pdf/` | Leitor pdf.js 3.11.174, da Mozilla, licença Apache 2.0. |
 | `site/aulas-2.js` | Aulas completas de Português |
 | `site/aulas-3.js` | Aulas de Administrativo e Constitucional, segunda parte |
 | `site/aulas-4.js`, `site/aulas-5.js` | Aulas dos demais temas |

@@ -25,7 +25,7 @@ let b=null;for(const c of C){for(const d of C){if(d===c)break;if(d.n<c.n){const 
 const o={};for(;b;b=b.a)o[b.n]=b.j;return o}
 
 function analisa(L,de,ate,multi){const N=numeros(L,de,ate),ns=Object.keys(N).map(Number).sort((a,b)=>a-b),q={};let ctx=null,longo=null;
-const lixo=l=>/^(espaço livre|rascunho)\b/i.test(l.s),pedaco=(a,b)=>{const o=[];for(let j=a;j<b;j++){const l=L[j],u=o.at(-1);if(lixo(l)||l.larga)continue;if(u&&u.p===l.p&&u.col===l.col){u.y1=l.y1;u.b=j}else o.push({p:l.p,col:l.col,x0:l.e-5,x1:l.f+5,y0:l.y0-3,y1:l.y1,a:j,b:j})}for(const s of o)s.y1+=3;return o};
+const lixo=l=>/^(espaço livre|rascunho)\b/i.test(l.s),pedaco=(a,b)=>{const o=[];for(let j=a;j<b;j++){const l=L[j],u=o.at(-1);if(lixo(l)||l.larga)continue;if(u&&u.p===l.p&&u.col===l.col){u.y1=l.y1;u.b=j}else o.push({p:l.p,col:l.col,x0:l.e-5,x1:l.f+5,y0:l.y0-3,y1:l.y1,a:j,b:j})}for(const s of o){const n=L[s.b+1];s.y1=Math.min(s.y1+3,n&&n.p===s.p&&n.col===s.col?Math.max(s.y1,n.y0-1):1e4)}return o};
 const contexto=(a,b)=>{const t=L.slice(a,b).map(l=>l.s).join(" "),c={id:a,s:pedaco(a,b),n:b-a,t,ate:999};if(multi){const m=/quest(?:ões|ão)[^.]{0,30}?(\d{1,3})\s*(?:a|à|e|até)\s*(\d{1,3})/i.exec(t);if(m)c.ate=+m[2]}if(b-a>=9)longo=c;return c};
 if(!ns.length)return q;
 if(!multi){let a=N[ns[0]];while(a>0&&!L[a-1].larga&&L[a-1].p===L[N[ns[0]]].p)a--;if(a<N[ns[0]])ctx=contexto(a,N[ns[0]])}
