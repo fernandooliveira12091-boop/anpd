@@ -116,3 +116,7 @@ Os 832 itens da primeira versão foram relidos um a um: 183 foram reescritos no 
 ## Tela de questões
 
 O bloco do dia, as provas anteriores, o treino e os simulados mostram uma questão por vez, com as mesmas peças em `app.js` (`qTopo`, `qId`, `qOps`, `qPe`): tempo com pausa, progresso, riscar alternativa, botão Responder e mapa para revisar. As questões que dependem de um PDF ainda não escolhido no aparelho ficam no fim do bloco.
+
+## Mapas mentais
+
+`site/mapas.js` traz uma folha por tema, publicada uma matéria por vez, e `site/mapas-icones.js` só as ilustrações usadas (Fluent Emoji, da Microsoft, licença MIT). A letra é a Shantell Sans (SIL OFL). Tema sem entrada em `MAPAS` não aparece na aba. O conteúdo resume as aulas e cita a fonte no rodapé. A impressão sai em uma página A4, com o gabarito à mostra.
