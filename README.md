@@ -119,4 +119,4 @@ O bloco do dia, as provas anteriores, o treino e os simulados mostram uma quest�
 
 ## Mapas mentais
 
-`site/mapas.js` traz uma folha por tema, publicada uma matéria por vez, e `site/mapas-icones.js` só as ilustrações usadas (Fluent Emoji, da Microsoft, licença MIT). A letra é a Shantell Sans (SIL OFL). Tema sem entrada em `MAPAS` não aparece na aba. O conteúdo resume as aulas e cita a fonte no rodapé. A impressão sai em uma página A4, com o gabarito à mostra.
+`site/mapas.js` (Proteção de dados e o formato) e os arquivos `mapas-eca`, `-dig`, `-adm`, `-reg`, `-con` e `-por` (com Ética) trazem uma folha por tema, e `site/mapas-icones.js` só as ilustrações usadas (Fluent Emoji, da Microsoft, licença MIT). A letra é a Shantell Sans (SIL OFL). Tema sem entrada em `MAPAS` não aparece na aba. O conteúdo resume as aulas e cita a fonte no rodapé. A impressão sai em uma página A4, com o gabarito à mostra.
